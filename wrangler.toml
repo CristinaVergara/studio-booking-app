@@ -1,0 +1,20 @@
+name = "studio-booking-app"
+main = "src/worker.js"
+compatibility_date = "2026-11-01"
+
+[assets]
+directory = "./public"
+binding = "ASSETS"
+run_worker_first = ["/api/*", "/panel"]
+
+[[d1_databases]]
+binding = "DB"
+database_name = "studio-booking"
+database_id = "YOUR_D1_DATABASE_ID"
+
+[vars]
+ADMIN_EMAILS = "owner@example.com"
+NOTIFY_EMAIL = "owner@example.com"
+APP_URL = "https://booking.example.com"
+MAIL_FROM = "Studio <bookings@mail.example.com>"
+# Secrets (set them in the Cloudflare dashboard or with `wrangler secret put`): RESEND_API_KEY, AUTH_SECRET

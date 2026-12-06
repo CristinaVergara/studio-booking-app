@@ -1,0 +1,749 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>STUDIO · App de reservas</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Arimo:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: calma de estudio de yoga, cercana y ordenada
+   IDEA: la app real de reservas, en un celular junto al panel de escritorio de Catherine
+   PICTURE: el teléfono con el horario vivo es la imagen; el panel al lado responde en tiempo real
+   COLOUR and TYPE: paleta STUDIO 2026 (arena, piedra, topo) con Arimo
+   LAYOUT: barra de demo arriba; teléfono + panel lado a lado en escritorio, uno a la vez en móvil */
+:root{color-scheme:light;--bg:#d6d2c4;--back:#bfb9a8;--card:#f4f2ec;--soft:#e9e6dd;--chip:#e2ddd0;--line:#c4beae;--ink:#4f4740;--muted:#5e564f;--topo:#6e665f;--light:#efecec;--ok:#2f6b45;--warn:#8a5523;--err:#9b3b33}
+:root[data-theme=dark]{color-scheme:light}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--back);color:var(--ink);font:15px/1.5 Arimo,Arial,sans-serif;overflow-x:clip}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+a{color:var(--topo)}
+:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.top{position:sticky;top:0;z-index:30;display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:10px max(2vw,14px);background:#4f4740;color:var(--light)}
+.top b{font-weight:600;font-size:14px;margin-right:auto}
+.top b small{font-weight:400;opacity:.75;margin-left:6px}
+.seg{display:flex;background:#3f3832;border-radius:999px;padding:3px}
+.seg button{border:0;background:transparent;color:var(--light);padding:7px 14px;border-radius:999px;font-size:13px;min-height:34px}
+.seg button.on{background:var(--light);color:var(--ink);font-weight:600}
+.top select{background:#3f3832;color:var(--light);border:0;border-radius:999px;padding:7px 12px;font-size:13px;min-height:34px}
+.top .ghost{border:1px solid #8a8178;background:transparent;color:var(--light);border-radius:999px;padding:7px 14px;font-size:13px;min-height:34px}
+.stage{display:flex;gap:28px;align-items:flex-start;justify-content:center;padding:22px max(2vw,14px)}
+/* phone */
+.phone{width:390px;height:min(830px,calc(100vh - 100px));min-height:620px;border-radius:42px;background:var(--bg);box-shadow:0 0 0 10px #3a332d,0 34px 60px -24px rgba(40,30,20,.6);overflow:hidden;position:relative;display:flex;flex-direction:column;flex:none}
+.scr{flex:1;overflow:auto;padding:26px 20px 104px;position:relative;display:flex;flex-direction:column;gap:14px}
+.leaf{position:absolute;right:-40px;bottom:90px;width:210px;height:275px;pointer-events:none;opacity:.9}
+.brand{display:flex;justify-content:space-between;align-items:center}
+.brand span:first-child{font-size:11px;letter-spacing:.18em;font-weight:600;color:var(--muted)}
+.av{width:36px;height:36px;border-radius:50%;background:var(--chip);display:inline-flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;border:0;color:var(--ink);flex:none}
+h1{margin:0;font-size:30px;font-weight:500;letter-spacing:-.01em;line-height:1.1}
+h2{margin:0;font-size:16px;font-weight:600}
+.lbl{font-size:12px;letter-spacing:.06em;color:var(--muted)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px}
+.plan{display:flex;align-items:center;justify-content:space-between;gap:10px;background:var(--soft);border-radius:12px;padding:12px 14px;border:0;width:100%;text-align:left}
+.plan small{display:block;font-size:12px;color:var(--muted)}
+.plan em{font-style:normal;font-size:12px;font-weight:600;color:var(--topo);white-space:nowrap}
+.bar{height:5px;border-radius:5px;background:var(--chip);overflow:hidden;margin-top:6px}.bar i{display:block;height:100%;background:var(--topo);border-radius:5px}
+.notice{display:flex;align-items:center;gap:10px;background:#efe6d6;border:1px solid #d8c7a8;border-radius:12px;padding:10px 12px;font-size:13px;width:100%;text-align:left}
+.wk{display:flex;align-items:center;justify-content:space-between}
+.wk button{width:36px;height:36px;border-radius:50%;border:0;background:var(--soft)}
+.days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px;padding-bottom:12px;border-bottom:1px solid var(--line)}
+.days button{display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 0;min-height:58px;border-radius:12px;border:0;background:transparent}
+.days button span{font-size:11px;letter-spacing:.04em}.days button b{font-size:17px}
+.days button i{width:4px;height:4px;border-radius:50%;background:transparent}
+.days button.has i{background:var(--muted)}
+.days button.on{background:var(--topo);color:var(--light)}.days button.on i{background:var(--card)}
+.days button.past{opacity:.55}
+.cls{display:flex;gap:14px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;position:relative}
+.cls .t{display:flex;flex-direction:column;min-width:50px}.cls .t b{font-size:15px}.cls .t span{font-size:12px;color:var(--muted)}
+.cls .m{flex:1;display:flex;flex-direction:column;gap:5px}.cls .m b{font-size:15px}.cls .m span{font-size:12px;color:var(--muted)}
+.who{display:flex;align-items:center;gap:7px}
+.ini{width:22px;height:22px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:10px;font-weight:700;color:var(--ink);flex:none}
+.cls.off{opacity:.6}
+.tag{display:inline-block;font-size:11px;font-weight:600;padding:2px 8px;border-radius:999px;background:var(--chip);color:var(--ink)}
+.tag.ok{background:#dfe8dc;color:var(--ok)}.tag.warn{background:#f1e2cf;color:var(--warn)}.tag.err{background:#f0d9d5;color:var(--err)}
+.pill{min-height:44px;padding:0 15px;border-radius:999px;font-size:13px;font-weight:600;border:1px solid var(--topo);background:var(--topo);color:var(--light);white-space:nowrap}
+.pill.alt{background:var(--chip);color:var(--ink);border-color:#a9a294}
+.pill.soft{background:var(--card);color:var(--muted);border-color:var(--chip)}
+.pill:disabled{opacity:.5;cursor:default}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:50px;border-radius:14px;border:0;background:var(--topo);color:var(--light);font-size:15px;font-weight:600;text-decoration:none}
+.btn.alt{background:var(--soft);color:var(--ink)}
+.btn.line{background:transparent;color:var(--ink);border:1px solid var(--line)}
+.btn.danger{background:var(--err)}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chips button{min-height:42px;padding:0 15px;border-radius:999px;font-size:13px;font-weight:600;background:var(--card);border:1px solid var(--chip)}
+.chips button.on{background:var(--topo);color:var(--light);border-color:var(--topo)}
+.opt{display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;padding:12px 16px;border-radius:14px;background:var(--card);border:2px solid var(--line);text-align:left}
+.opt.on{border-color:var(--topo)}
+.opt b{font-size:16px}.opt small{display:block;font-size:13px;color:var(--muted)}
+.opt .r{text-align:right;white-space:nowrap}.opt .r b{font-size:17px}
+.sum{background:var(--soft);border-radius:14px;padding:14px 16px;display:flex;flex-direction:column;gap:7px;font-size:13px}
+.sum div{display:flex;justify-content:space-between;gap:10px}.sum div span:first-child{color:var(--muted)}
+.sum .tot{border-top:1px solid var(--chip);padding-top:8px;font-size:15px;font-weight:700}
+.fine{font-size:12px;color:var(--muted);text-align:center;line-height:1.5;margin:0}
+.nav{position:absolute;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(4,minmax(0,1fr));padding:8px 6px 20px;z-index:3}
+.nav button{display:flex;flex-direction:column;align-items:center;gap:3px;font-size:11px;color:var(--muted);background:none;border:0;min-height:46px;justify-content:center}
+.nav button.on{color:var(--topo);font-weight:700}
+.back{width:42px;height:42px;border-radius:50%;border:0;background:var(--soft);display:inline-flex;align-items:center;justify-content:center;flex:none}
+.row{display:flex;align-items:center;gap:10px}
+.list{display:flex;flex-direction:column;gap:10px}
+.li{display:flex;justify-content:space-between;align-items:center;gap:10px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px;font-size:13px}
+.li b{font-size:14px}.li small{display:block;color:var(--muted);font-size:12px}
+.field{display:flex;flex-direction:column;gap:5px;font-size:13px;color:var(--muted)}
+.field input,.field select,.field textarea{font-size:16px;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 12px;min-height:44px;width:100%}
+.field textarea{min-height:96px;resize:vertical}
+.ok{color:var(--ok);font-weight:600}.warnt{color:var(--warn);font-weight:600}.errt{color:var(--err);font-weight:600}
+.empty{background:var(--soft);border-radius:14px;padding:22px 16px;text-align:center;color:var(--muted);font-size:14px}
+/* sheet */
+.veil{position:absolute;inset:0;background:rgba(58,51,45,.42);z-index:10;display:flex;align-items:flex-end}
+.sheet{background:var(--card);width:100%;border-radius:22px 22px 0 0;padding:22px 20px 30px;display:flex;flex-direction:column;gap:12px;max-height:88%;overflow:auto;animation:up .22s ease-out}
+@keyframes up{from{transform:translateY(30px);opacity:.4}to{transform:none;opacity:1}}
+.flowbox{background:#fff;border-radius:16px;border:1px solid var(--line);padding:18px;display:flex;flex-direction:column;gap:12px}
+.demo-note{font-size:11px;background:#efe6d6;color:var(--warn);border-radius:8px;padding:6px 10px;text-align:center}
+/* panel */
+.panel{position:relative;flex:1;max-width:1180px;height:calc(100vh - 100px);min-height:620px;display:flex;background:var(--bg);border-radius:18px;overflow:hidden;box-shadow:0 30px 60px -30px rgba(40,30,20,.55)}
+.side{width:230px;flex:none;background:var(--topo);color:var(--light);padding:24px 14px;display:flex;flex-direction:column;gap:4px;overflow:auto}
+.side .bn{font-size:11px;letter-spacing:.18em;font-weight:600;padding:0 10px 20px}
+.side button{display:flex;justify-content:space-between;align-items:center;text-align:left;border:0;background:transparent;color:var(--light);border-radius:10px;padding:11px 10px;font-size:14px;min-height:44px}
+.side button.on{background:var(--light);color:var(--ink);font-weight:600}
+.side button i{font-style:normal;font-size:11px;font-weight:700;background:#c9873f;color:#fff;border-radius:999px;padding:1px 7px}
+.pmain{flex:1;overflow:auto;padding:28px clamp(16px,3vw,40px) 40px;display:flex;flex-direction:column;gap:20px;position:relative}
+.phead{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap}
+.phead .sub{font-size:13px;color:var(--muted)}
+.pbtn{border:0;background:var(--topo);color:var(--light);border-radius:12px;min-height:44px;padding:0 16px;font-size:14px;font-weight:600;white-space:nowrap}
+.pbtn.alt{background:var(--card);color:var(--ink);border:1px solid var(--line)}
+.pbtn.sm{min-height:36px;padding:0 12px;font-size:13px;border-radius:10px}
+.pbtn.danger{background:var(--err)}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(135px,1fr));gap:14px}
+.tile{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px}
+.tile span{font-size:12px;color:var(--muted)}.tile b{display:block;font-size:26px;font-weight:600;margin-top:2px;white-space:nowrap}
+.sec{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px;display:flex;flex-direction:column;gap:10px}
+.cols{display:flex;flex-wrap:wrap;gap:20px}.cols>*{flex:1 1 320px}
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th{text-align:left;color:var(--muted);font-size:12px;letter-spacing:.04em;font-weight:600;padding:9px 8px;white-space:nowrap}
+td{padding:12px 8px;border-top:1px solid var(--line);vertical-align:middle}
+tr.sel td{background:var(--soft)}
+tr.click{cursor:pointer}tr.click:hover td{background:var(--soft)}
+td.n{text-align:right;white-space:nowrap}
+.dnav{display:flex;align-items:center;gap:8px}
+.dnav button{width:38px;height:38px;border-radius:50%;border:1px solid var(--line);background:var(--card)}
+.att{display:flex;align-items:center;gap:10px;font-size:14px;min-height:40px}
+.att input{width:19px;height:19px;accent-color:var(--topo)}
+.att small{margin-left:auto;font-size:12px;color:var(--muted)}
+.wgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px}
+.wcol{display:flex;flex-direction:column;gap:8px;min-height:120px}
+.wcol>span{font-size:12px;font-weight:600;letter-spacing:.06em;color:var(--muted);padding-bottom:6px;border-bottom:1px solid var(--line)}
+.slot{border:1px solid var(--line);background:var(--card);border-radius:12px;padding:10px;text-align:left;display:flex;flex-direction:column;gap:2px;font-size:12px;color:var(--muted)}
+.slot b{font-size:13px;color:var(--ink)}.slot strong{font-size:14px;color:var(--ink)}
+.slot:hover{border-color:var(--topo)}
+.day-h{font-size:13px;font-weight:600;color:var(--muted);letter-spacing:.04em;margin-top:6px}
+.srow{display:flex;align-items:center;gap:12px;flex-wrap:wrap;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.srow .tm{font-weight:600;min-width:96px;white-space:nowrap}
+.srow .nm{flex:1 1 200px}.srow .nm small{display:block;color:var(--muted);font-size:12px}
+.srow .acts{display:flex;gap:6px;flex-wrap:wrap}
+.srow.cx{opacity:.6}
+.pveil{position:absolute;inset:0;background:rgba(58,51,45,.4);z-index:20;display:flex;align-items:flex-start;justify-content:center;padding:40px 16px;overflow:auto}
+.modal{background:var(--card);border-radius:18px;padding:24px;width:min(520px,100%);display:flex;flex-direction:column;gap:14px;box-shadow:0 30px 60px -20px rgba(0,0,0,.4)}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.inl input,.inl select{font-size:14px;border:1px solid var(--line);border-radius:8px;padding:7px 8px;background:#fff;width:100%;min-height:38px}
+.filters{display:flex;gap:10px;flex-wrap:wrap}.filters select,.filters input{font-size:14px;border:1px solid var(--line);border-radius:10px;padding:8px 10px;background:var(--card);min-height:40px}
+.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:#3a332d;color:var(--light);padding:12px 18px;border-radius:12px;font-size:14px;z-index:99;max-width:min(560px,92vw);box-shadow:0 12px 30px -10px rgba(0,0,0,.5);animation:up .2s ease-out}
+.legend{font-size:12px;color:var(--muted)}
+@media(max-width:1179px){.stage{padding:16px 10px}}
+@media(max-width:900px){.pveil{position:fixed}.panel{flex-direction:column;height:auto;min-height:0;border-radius:14px}.side{width:auto;flex-direction:row;overflow-x:auto;padding:10px;gap:4px}.side .bn{display:none}.side button{white-space:nowrap;flex:none}.pmain{overflow:visible}}
+@media(max-width:600px){.top{gap:8px;padding:8px 10px}.top b{font-size:13px;width:100%}.stage{padding:0}.phone{width:100%;height:calc(100dvh - 56px);min-height:0;border-radius:0;box-shadow:none}.top b small{display:none}.panel{border-radius:0}.grid2{grid-template-columns:1fr}
+table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-top:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;color:var(--muted);font-size:12px}.stack td:empty{display:none}}
+@media(prefers-reduced-motion:reduce){.sheet,.toast{animation:none}}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div id="toast"></div>
+<script>
+{
+/* ---------- utilidades ---------- */
+const KEY='ck-studio-demo-v3';
+const pad=n=>String(n).padStart(2,'0');
+const ds=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+const pd=s=>{const[y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)};
+const addDays=(s,n)=>{const d=pd(s);d.setDate(d.getDate()+n);return ds(d)};
+const iso=s=>(pd(s).getDay()+6)%7+1;
+const monday=s=>addDays(s,1-iso(s));
+const TODAY=ds(new Date());
+const DOW=['LUN','MAR','MIÉ','JUE','VIE','SÁB','DOM'];
+const DOWL=['lunes','martes','miércoles','jueves','viernes','sábado','domingo'];
+const MON=['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
+const MONS=['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'];
+const cap1=s=>s.charAt(0).toUpperCase()+s.slice(1);
+const fLong=s=>{const d=pd(s);return `${cap1(DOWL[iso(s)-1])} ${d.getDate()} de ${MON[d.getMonth()]}`};
+const fShort=s=>{const d=pd(s);return `${DOWL[iso(s)-1].slice(0,3)} ${d.getDate()} ${MONS[d.getMonth()]}`};
+const fDay=s=>{const d=pd(s);return `${d.getDate()} ${MONS[d.getMonth()]}`};
+const dt=(s,t)=>{const d=pd(s);const[h,m]=t.split(':').map(Number);d.setHours(h,m,0,0);return d};
+const money=n=>'$'+Math.round(n).toLocaleString('es-CL');
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const initials=n=>String(n).split(/\s+/).filter(Boolean).slice(0,2).map(w=>w[0]).join('').toUpperCase();
+const first=n=>String(n).split(' ')[0];
+const ADDR='Concept Studio · Av. Colonos 1176, 2º piso';
+const LEAF='<svg class="leaf" viewBox="0 0 200 260" fill="none" stroke="#6e665f" stroke-opacity=".33" stroke-width="1" aria-hidden="true"><path d="M100 258C22 198 30 92 122 8c50 84 60 192-22 250Z"/><path d="M100 258C40 196 50 104 118 30"/><path d="M100 258C58 194 70 118 116 54"/><path d="M100 258C76 196 88 138 112 80"/><path d="M100 258c50-62 58-140 28-218"/><path d="M100 258c36-58 40-118 24-182"/><path d="M100 258C12 222-10 150 40 70"/><path d="M100 258c90-34 106-108 68-178"/></svg>';
+const IC={
+ cal:'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>',
+ card:'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18M7 15h4"/></svg>',
+ chk:'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M5 12l4 4 10-10"/></svg>',
+ user:'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg>',
+ l:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>',
+ r:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>',
+ bell:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M6 16V11a6 6 0 1 1 12 0v5l2 2H4zM10 20a2 2 0 0 0 4 0"/></svg>'
+};
+
+/* ---------- datos ---------- */
+let D;
+const nid=()=>++D.seq;
+const disc=id=>D.disciplines.find(x=>x.id===id)||{name:'—',kind:'',tint:'#e2ddd0'};
+const teacher=id=>D.teachers.find(x=>x.id===id)||{name:'—'};
+const plan=id=>D.plans.find(x=>x.id===id)||{name:'—'};
+const student=id=>D.students.find(x=>x.id===id)||{name:'—',email:''};
+const sess=id=>D.sessions.find(x=>x.id===id);
+const isPast=s=>dt(s.date,s.end)<new Date();
+const hoursUntil=s=>(dt(s.date,s.start)-new Date())/36e5;
+const sBook=s=>D.bookings.filter(b=>b.sessionId===s.id&&(b.status==='booked'||b.status==='attended'||b.status==='no_show'));
+const sWait=s=>D.bookings.filter(b=>b.sessionId===s.id&&b.status==='waitlist').sort((a,b)=>a.id-b.id);
+const left=s=>Math.max(0,s.cap-sBook(s).length);
+const myBook=(s,st)=>D.bookings.find(b=>b.sessionId===s.id&&b.studentId===st&&b.status!=='cancelled');
+const sortS=(a,b)=>(a.date+a.start).localeCompare(b.date+b.start);
+const validMem=(st,dc,date)=>D.memberships.filter(m=>m.studentId===st&&m.discId===dc&&m.start<=date&&m.exp>=date&&m.used<m.total).sort((a,b)=>a.exp.localeCompare(b.exp))[0];
+const activeMems=st=>D.memberships.filter(m=>m.studentId===st&&m.exp>=TODAY).sort((a,b)=>a.exp.localeCompare(b.exp));
+const notify=(st,text)=>D.notices.push({id:nid(),studentId:st,date:TODAY,text,read:false});
+
+function genSessions(){
+ const from=addDays(monday(TODAY),-7),to=addDays(TODAY,D.settings.weeksAhead*7);
+ for(let d=from;d<=to;d=addDays(d,1)){
+  for(const sl of D.slots){
+   if(!sl.active||sl.wd!==iso(d))continue;
+   if(sl.from&&d<sl.from)continue;
+   const key=sl.id+'@'+d;
+   if(D.skipped.includes(key))continue;
+   if(D.sessions.some(s=>s.slotId===sl.id&&s.origDate===d))continue;
+   D.sessions.push({id:nid(),slotId:sl.id,origDate:d,discId:sl.discId,teacherId:sl.teacherId,date:d,start:sl.start,end:sl.end,cap:sl.cap,status:'scheduled',extra:false,moved:false});
+  }
+ }
+}
+function bookRaw(s,st,status){
+ const m=validMem(st,s.discId,s.date);
+ if(!m)return null;
+ const b={id:nid(),sessionId:s.id,studentId:st,membershipId:m.id,status,createdAt:TODAY};
+ m.used++;D.bookings.push(b);return b;
+}
+function seed(){
+ D={seq:100,
+  teachers:[{id:1,name:'Cathy Kinast'},{id:2,name:'Katia Mendizabal'}],
+  disciplines:[
+   {id:1,name:'Body & Soul Bliss',kind:'Yoga flow intermedio',teacherId:1,cap:12,tint:'#e2ddd0'},
+   {id:2,name:'Here & Now',kind:'Yoga y meditación',teacherId:1,cap:12,tint:'#eae3d4'},
+   {id:3,name:'Reset Cortisol',kind:'Regulación del sistema nervioso',teacherId:2,cap:12,tint:'#d9d3c6'}],
+  slots:[
+   {id:1,discId:1,wd:2,start:'13:00',end:'14:00',teacherId:1,cap:12,active:true},
+   {id:2,discId:2,wd:2,start:'19:30',end:'20:45',teacherId:1,cap:12,active:true},
+   {id:3,discId:2,wd:3,start:'13:00',end:'14:00',teacherId:1,cap:12,active:true},
+   {id:4,discId:2,wd:3,start:'17:30',end:'18:30',teacherId:1,cap:12,active:true},
+   {id:5,discId:3,wd:4,start:'19:30',end:'20:45',teacherId:2,cap:12,active:true}],
+  sessions:[],skipped:[],
+  plans:[
+   {id:1,name:'Mensual',credits:4,days:45,price:100000,featured:false,active:true,detail:'4 clases · 1 por semana'},
+   {id:2,name:'Trimestral',credits:12,days:90,price:280000,featured:false,active:true,detail:'12 clases · 3 meses'},
+   {id:3,name:'Semestral',credits:24,days:180,price:500000,featured:true,active:true,detail:'24 clases · 6 meses'}],
+  students:[],memberships:[],payments:[],bookings:[],notices:[],
+  settings:{cancelHours:12,weeksAhead:4,bank:'Titular: Catherine Kinast\nBanco: (por confirmar)\nTipo de cuenta: (por confirmar)\nN.º de cuenta: (por confirmar)\nRUT: (por confirmar)\nCorreo: (por confirmar)'},
+  me:1};
+ const N=[['María Paz Rojas','mariapaz.rojas'],['Javiera Soto','javiera.soto'],['Fernanda Lagos','fer.lagos'],['Camila Torres','camila.torres'],['Josefa Pérez','jo.perez'],['Antonia Muñoz','antonia.munoz'],['Isidora Vidal','isi.vidal'],['Trinidad Gómez','trini.gomez'],['Catalina Fuentes','cata.fuentes'],['Valentina Ríos','vale.rios'],['Sofía Araya','sofia.araya'],['Florencia Bravo','flo.bravo'],['Macarena Ortiz','maca.ortiz'],['Paula Castro','paula.castro']];
+ D.students=N.map((n,i)=>({id:i+1,name:n[0],email:n[1]+'@correo.cl',phone:''}));
+ const ms=[[1,1,2,-10],[2,2,3,-20],[3,3,2,-40],[4,1,1,-5],[5,2,2,-15],[6,1,3,-38],[7,3,2,-60],[8,2,2,-25],[9,1,2,-8],[10,2,2,-30],[11,1,2,-3],[12,3,2,-50],[13,2,2,-12],[14,1,2,-6],[3,1,1,-12],[7,2,1,-20],[8,1,3,-9],[12,2,3,-18],[13,1,1,-4],[2,2,2,-7],[4,2,2,-2]];
+ ms.forEach(([st,pl,dc,off],i)=>{const p=plan(pl),start=addDays(TODAY,off);
+  const pay={id:nid(),studentId:st,planId:pl,discId:dc,amount:p.price,method:i%6===4?'transfer':'flow',status:'paid',date:start,order:'FL-'+(48210+i*7)};
+  D.payments.push(pay);
+  D.memberships.push({id:nid(),studentId:st,planId:pl,discId:dc,total:p.credits,used:0,start,exp:addDays(start,p.days),paymentId:pay.id});});
+ D.payments.push({id:nid(),studentId:6,planId:2,discId:2,amount:280000,method:'transfer',status:'pending',date:TODAY,receipt:'comprobante-transferencia.jpg',receiptData:sampleReceipt('Antonia Muñoz',280000)});
+ genSessions();
+ const S=[...D.sessions].sort(sortS);
+ // María Paz: una clase pasada y una próxima
+ const pastHN=S.filter(s=>s.discId===2&&isPast(s)&&s.date>=addDays(TODAY,-10)).pop();
+ if(pastHN)bookRaw(pastHN,1,'attended');
+ const nextHN=S.find(s=>s.slotId===2&&!isPast(s));
+ if(nextHN)bookRaw(nextHN,1,'booked');
+ // una clase completa con lista de espera
+ const full=S.find(s=>s.slotId===4&&!isPast(s)&&s!==nextHN);
+ if(full){const hn=[...new Set(D.memberships.filter(m=>m.discId===2&&m.studentId!==1).map(m=>m.studentId))];
+  for(const st of hn){if(sBook(full).length>=full.cap)break;bookRaw(full,st,'booked');}
+  D.bookings.push({id:nid(),sessionId:full.id,studentId:6,membershipId:null,status:'waitlist',createdAt:TODAY});}
+ let x=11;const rnd=()=>(x=(x*16807)%2147483647)/2147483647;
+ for(const s of S){if(s===full)continue;
+  const pool=D.students.map(u=>u.id).filter(id=>id!==1&&!myBook(s,id)&&validMem(id,s.discId,s.date)).sort(()=>rnd()-.5);
+  const n=Math.min(pool.length,(isPast(s)?3:1)+Math.floor(rnd()*(isPast(s)?6:7)));
+  for(let i=0;i<n;i++)bookRaw(s,pool[i],isPast(s)?(rnd()<.88?'attended':'no_show'):'booked');}
+ notify(1,'¡Bienvenida a la app de STUDIO! Desde aquí puedes reservar, cancelar y ver tus clases disponibles.');
+}
+function sampleReceipt(name,amt){const d=pd(TODAY);const svg=`<svg xmlns='http://www.w3.org/2000/svg' width='360' height='520' viewBox='0 0 360 520'><rect width='360' height='520' fill='#ffffff'/><rect width='360' height='70' fill='#2f4a6b'/><text x='24' y='44' font-family='Arial' font-size='20' fill='#fff' font-weight='bold'>Banco de ejemplo</text><text x='24' y='118' font-family='Arial' font-size='15' fill='#2f6b45' font-weight='bold'>Transferencia exitosa</text><text x='24' y='160' font-family='Arial' font-size='12' fill='#666'>Monto transferido</text><text x='24' y='190' font-family='Arial' font-size='28' fill='#222' font-weight='bold'>${money(amt)}</text><g font-family='Arial' font-size='13' fill='#333'><text x='24' y='245' fill='#666'>Origen</text><text x='24' y='265'>${name}</text><text x='24' y='305' fill='#666'>Destino</text><text x='24' y='325'>Catherine Kinast</text><text x='24' y='365' fill='#666'>Fecha</text><text x='24' y='385'>${d.getDate()} de ${MON[d.getMonth()]} de ${d.getFullYear()}</text><text x='24' y='425' fill='#666'>N.º de operación</text><text x='24' y='445'>000482917</text></g><text x='24' y='500' font-family='Arial' font-size='10' fill='#999'>Comprobante de ejemplo para el demo</text></svg>`;return 'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg);}
+function readReceipt(file){return new Promise(res=>{if(!file){res(null);return;}const fr=new FileReader();fr.onerror=()=>res(null);fr.onload=()=>{const url=fr.result;if(!file.type.startsWith('image/')){res(url.length<1500000?url:null);return;}const img=new Image();img.onload=()=>{const k=Math.min(1,900/Math.max(img.width,img.height));const c=document.createElement('canvas');c.width=Math.round(img.width*k);c.height=Math.round(img.height*k);c.getContext('2d').drawImage(img,0,0,c.width,c.height);try{res(c.toDataURL('image/jpeg',.72))}catch(_){res(null)}};img.onerror=()=>res(null);img.src=url;};fr.readAsDataURL(file);});}
+function load(){try{const r=localStorage.getItem(KEY);if(r){D=JSON.parse(r);if(D&&D.seq){genSessions();return;}}}catch(e){}seed();}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(D));}catch(e){}}
+
+/* ---------- acciones de negocio ---------- */
+function promote(s){
+ while(left(s)>0){const w=sWait(s)[0];if(!w)break;
+  const m=validMem(w.studentId,s.discId,s.date);
+  if(!m){w.status='cancelled';continue;}
+  w.status='booked';w.membershipId=m.id;m.used++;
+  notify(w.studentId,`¡Se liberó un cupo! Quedaste inscrita en ${disc(s.discId).name}, ${fShort(s.date)} a las ${s.start}.`);}
+}
+function doBook(s,st){
+ if(myBook(s,st))return 'ya';
+ if(left(s)<=0){D.bookings.push({id:nid(),sessionId:s.id,studentId:st,membershipId:null,status:'waitlist',createdAt:TODAY});return 'wait';}
+ return bookRaw(s,st,'booked')?'ok':'noplan';
+}
+function cancelBooking(b,by){
+ const s=sess(b.sessionId);let refunded=false;
+ if(b.status==='booked'){const m=D.memberships.find(x=>x.id===b.membershipId);
+  if(by==='studio'||hoursUntil(s)>=D.settings.cancelHours){if(m)m.used=Math.max(0,m.used-1);refunded=true;}}
+ b.status='cancelled';b.cancelledAt=TODAY;
+ promote(s);return refunded;
+}
+function cancelSession(s,reason){
+ let n=0;s.status='cancelled';s.reason=reason||'';
+ for(const b of D.bookings.filter(b=>b.sessionId===s.id&&(b.status==='booked'||b.status==='waitlist'))){
+  const was=b.status;b.status='cancelled';
+  if(was==='booked'){const m=D.memberships.find(x=>x.id===b.membershipId);if(m)m.used=Math.max(0,m.used-1);}
+  notify(b.studentId,`Se canceló ${disc(s.discId).name} del ${fShort(s.date)} a las ${s.start}${reason?' ('+reason+')':''}.${was==='booked'?' Tu clase se devolvió a tu plan.':''}`);n++;}
+ return n;
+}
+function moveSession(s,date,start,end){
+ const changed=s.date!==date||s.start!==start;
+ const old=`${fShort(s.date)} ${s.start}`;
+ s.date=date;s.start=start;s.end=end;s.moved=true;let n=0;
+ if(changed)for(const b of D.bookings.filter(b=>b.sessionId===s.id&&b.status==='booked')){
+  notify(b.studentId,`${disc(s.discId).name} cambió de ${old} a ${fShort(date)} a las ${start}. Si no puedes asistir, cancela sin costo desde Mis clases.`);n++;}
+ return n;
+}
+function approvePayment(p){
+ const pl=plan(p.planId);p.status='paid';p.reviewedAt=TODAY;
+ D.memberships.push({id:nid(),studentId:p.studentId,planId:p.planId,discId:p.discId,total:pl.credits,used:0,start:TODAY,exp:addDays(TODAY,pl.days),paymentId:p.id});
+ notify(p.studentId,`Catherine aprobó tu transferencia. Tu plan ${pl.name} de ${disc(p.discId).name} ya está activo: tienes ${pl.credits} clases.`);
+}
+function payFlow(st,pl,dc){
+ const p=plan(pl);
+ const pay={id:nid(),studentId:st,planId:pl,discId:dc,amount:p.price,method:'flow',status:'paid',date:TODAY,order:'FL-'+(50000+D.seq)};
+ D.payments.push(pay);
+ const m={id:nid(),studentId:st,planId:pl,discId:dc,total:p.credits,used:0,start:TODAY,exp:addDays(TODAY,p.days),paymentId:pay.id};
+ D.memberships.push(m);return pay;
+}
+
+/* ---------- estado de interfaz ---------- */
+const firstClassDay=()=>{const f=D.sessions.filter(s=>s.status==='scheduled'&&!isPast(s)).sort(sortS)[0];return f?f.date:TODAY};
+let U={};
+function resetUI(){const d=firstClassDay();U={mode:innerWidth>=1180?'both':'alumna',tab:'horario',day:d,week:monday(d),planDisc:2,planId:1,payMethod:'flow',pay:null,sheet:null,ptab:'hoy',pdate:d,psel:null,cweek:monday(d),modal:null,pf:{m:'',st:'',dc:'',es:''}};}
+let toastT;
+function toast(msg){const t=document.getElementById('toast');t.innerHTML=`<div class="toast" role="status">${esc(msg)}</div>`;clearTimeout(toastT);toastT=setTimeout(()=>t.innerHTML='',4200);}
+const gcal=s=>{const d=s.date.replace(/-/g,'');return 'https://calendar.google.com/calendar/render?action=TEMPLATE&text='+encodeURIComponent(disc(s.discId).name+' · STUDIO')+'&dates='+d+'T'+s.start.replace(':','')+'00/'+d+'T'+s.end.replace(':','')+'00&ctz=America/Santiago&location='+encodeURIComponent(ADDR)+'&details='+encodeURIComponent('Con '+teacher(s.teacherId).name)};
+
+/* ---------- APP ALUMNA ---------- */
+function vPhone(){
+ const me=student(D.me);let body='';
+ if(U.pay)body=vPay(me);
+ else if(U.tab==='horario')body=vHorario(me);
+ else if(U.tab==='planes')body=vPlanes(me);
+ else if(U.tab==='mis')body=vMis(me);
+ else body=vPerfil(me);
+ const tabs=[['horario','Horario',IC.cal],['planes','Planes',IC.card],['mis','Mis clases',IC.chk],['perfil','Perfil',IC.user]];
+ return `<section class="phone" aria-label="App de la alumna">
+  <div class="scr" id="scr">${U.tab==='horario'&&!U.pay?LEAF:''}${body}</div>
+  ${U.pay&&U.pay.step!=='done'&&U.pay.step!=='pending'?'':`<nav class="nav">${tabs.map(t=>`<button data-a="tab" data-v="${t[0]}" class="${U.tab===t[0]&&!U.pay?'on':''}">${t[2]}${t[1]}</button>`).join('')}</nav>`}
+  ${U.sheet?vSheet(me):''}
+ </section>`;
+}
+function vPlanCards(me){
+ const ms=activeMems(me.id);
+ const pend=D.payments.filter(p=>p.studentId===me.id&&p.status==='pending');
+ let h=ms.map(m=>`<button class="plan" data-a="renew" data-v="${m.discId}"><span style="flex:1">Plan ${esc(plan(m.planId).name.toLowerCase())} · ${esc(disc(m.discId).name)}<small>Te quedan ${m.total-m.used} de ${m.total} clases · vence el ${fDay(m.exp)}</small><span class="bar"><i style="width:${(m.total-m.used)/m.total*100}%"></i></span></span><em>Renovar</em></button>`).join('');
+ h+=pend.map(p=>`<div class="plan"><span>Pago en revisión · ${esc(plan(p.planId).name)} ${esc(disc(p.discId).name)}<small>Catherine está revisando tu transferencia</small></span><span class="tag warn">En revisión</span></div>`).join('');
+ if(!ms.length&&!pend.length)h=`<button class="plan" data-a="tab" data-v="planes"><span>Aún no tienes un plan activo<small>Elige un plan para reservar tus clases</small></span><em>Ver planes</em></button>`;
+ return h;
+}
+function vHorario(me){
+ const unread=D.notices.filter(n=>n.studentId===me.id&&!n.read).length;
+ const days=[...Array(7)].map((_,i)=>addDays(U.week,i));
+ const has=d=>D.sessions.some(s=>s.date===d&&s.status==='scheduled');
+ const list=D.sessions.filter(s=>s.date===U.day).sort(sortS);
+ const wl=pd(U.week),we=pd(addDays(U.week,6));
+ const label=wl.getMonth()===we.getMonth()?cap1(MON[wl.getMonth()])+' '+wl.getFullYear():`${cap1(MONS[wl.getMonth()])} – ${MONS[we.getMonth()]} ${we.getFullYear()}`;
+ const canPrev=U.week>monday(TODAY);
+ const canNext=addDays(U.week,7)<=addDays(TODAY,D.settings.weeksAhead*7);
+ return `<div class="brand"><span>CATHERINE KINAST · STUDIO</span><button class="av" data-a="tab" data-v="perfil" aria-label="Tu perfil">${esc(initials(me.name))}</button></div>
+ <h1>Horario</h1>
+ ${unread?`<button class="notice" data-a="tab" data-v="perfil">${IC.bell}<span>Tienes ${unread} aviso${unread>1?'s':''} nuevo${unread>1?'s':''}</span></button>`:''}
+ ${vPlanCards(me)}
+ <div class="wk"><button data-a="week" data-v="-1" ${canPrev?'':'disabled style="opacity:.35"'} aria-label="Semana anterior">${IC.l}</button><span class="lbl">${esc(label)}</span><button data-a="week" data-v="1" ${canNext?'':'disabled style="opacity:.35"'} aria-label="Semana siguiente">${IC.r}</button></div>
+ <div class="days">${days.map(d=>`<button data-a="day" data-v="${d}" class="${d===U.day?'on':''} ${has(d)?'has':''} ${d<TODAY?'past':''}" aria-label="${fLong(d)}"><span>${DOW[iso(d)-1]}</span><b>${pd(d).getDate()}</b><i></i></button>`).join('')}</div>
+ <span class="lbl">${esc(fLong(U.day).toUpperCase())}${list.length?'':' · SIN CLASES'}</span>
+ ${list.length?list.map(s=>vClass(s,me)).join(''):`<div class="empty">No hay clases este día.<br>Las clases son martes, miércoles y jueves.</div>`}`;
+}
+function vClass(s,me){
+ const d=disc(s.discId),t=teacher(s.teacherId),b=myBook(s,me.id),L=left(s);
+ let lab,btn,act='',cls='';
+ if(s.status==='cancelled'){lab='Clase cancelada'+(s.reason?' · '+esc(s.reason):'');btn=`<span class="tag err">Cancelada</span>`;cls='off';}
+ else if(isPast(s)){lab=b&&b.status==='attended'?'Asististe':'Finalizada';btn=`<span class="tag">${b&&b.status==='attended'?'Asististe':'Finalizada'}</span>`;cls='off';}
+ else if(b&&b.status==='booked'){lab='Tu lugar está reservado';btn=`<button class="pill alt" data-a="manage" data-v="${b.id}">Reservada</button>`;}
+ else if(b&&b.status==='waitlist'){const pos=sWait(s).findIndex(x=>x.id===b.id)+1;lab=`Estás en lista de espera (n.º ${pos})`;btn=`<button class="pill soft" data-a="manage" data-v="${b.id}">En espera</button>`;}
+ else if(L<=0){lab='Completa';btn=`<button class="pill soft" data-a="trybook" data-v="${s.id}">Lista de espera</button>`;}
+ else{lab=L<=2?`Quedan ${L} cupo${L>1?'s':''}`:`${L} cupos`;btn=`<button class="pill" data-a="trybook" data-v="${s.id}">Reservar</button>`;}
+ return `<div class="cls ${cls}"><div class="t"><b>${s.start}</b><span>${s.end}</span></div>
+ <div class="m"><b>${esc(d.name)}</b><span>${esc(d.kind)}${s.extra?' · <span class="tag">Clase especial</span>':''}${s.moved&&s.status==='scheduled'?' · <span class="tag warn">Horario cambiado</span>':''}</span>
+ <span class="who"><span class="ini" style="background:${d.tint}">${esc(initials(t.name))}</span>${esc(t.name)} · ${lab}</span></div>
+ <div style="display:flex;align-items:center">${btn}</div></div>`;
+}
+function vPlanes(me){
+ const ds_=D.disciplines,ps=D.plans.filter(p=>p.active);
+ if(!ps.find(p=>p.id===U.planId))U.planId=ps[0]?.id;
+ const sel=plan(U.planId),dd=disc(U.planDisc);
+ const per=p=>money(p.price/p.credits)+' por clase';
+ return `<div class="row"><h1 style="font-size:26px">Elige tu plan</h1></div>
+ <span class="lbl">DISCIPLINA</span>
+ <div class="chips">${ds_.map(d=>`<button data-a="pdisc" data-v="${d.id}" class="${U.planDisc===d.id?'on':''}">${esc(d.name)}</button>`).join('')}</div>
+ <p class="fine" style="text-align:left">Los planes son por disciplina: cada clase tiene su propia profesora.</p>
+ <div class="list">${ps.map(p=>`<button class="opt ${U.planId===p.id?'on':''}" data-a="pplan" data-v="${p.id}"><span><b>${esc(p.name)}</b>${p.featured?' <span class="tag ok">Mejor valor</span>':''}<small>${esc(p.detail||p.credits+' clases')}</small></span><span class="r"><b>${money(p.price)}</b><small>${per(p)}</small></span></button>`).join('')}</div>
+ <div class="sum"><div><span>Plan</span><b>${esc(sel.name)} · ${esc(dd.name)}</b></div><div><span>Clases incluidas</span><b>${sel.credits}</b></div><div><span>Válido por</span><b>${sel.days} días</b></div><div class="tot"><span>Total</span><span>${money(sel.price)}</span></div></div>
+ <span class="lbl">CÓMO QUIERES PAGAR</span>
+ <div class="chips"><button data-a="pmeth" data-v="flow" class="${U.payMethod==='flow'?'on':''}">Flow · Webpay o tarjeta</button><button data-a="pmeth" data-v="transfer" class="${U.payMethod==='transfer'?'on':''}">Transferencia</button></div>
+ <button class="btn" data-a="startpay">${U.payMethod==='flow'?'Pagar '+money(sel.price)+' con Flow':'Pagar por transferencia'}</button>
+ <p class="fine">${U.payMethod==='flow'?'Tus clases quedan disponibles apenas se confirma el pago.':'Subes tu comprobante y Catherine lo aprueba. Tus clases se cargan al aprobarlo.'}</p>`;
+}
+function vPay(me){
+ const P=U.pay,pl=plan(P.planId),dd=disc(P.discId);
+ if(P.step==='flow')return `<div class="row"><button class="back" data-a="paycancel" aria-label="Volver">${IC.l}</button><h1 style="font-size:22px">Pago con Flow</h1></div>
+  <div class="demo-note">Simulación para el demo: en la app real aquí se abre la página segura de Flow.</div>
+  <div class="flowbox"><span class="lbl">COMERCIO</span><b>Catherine Kinast · STUDIO</b>
+  <div class="sum"><div><span>Detalle</span><b>Plan ${esc(pl.name)} · ${esc(dd.name)}</b></div><div class="tot"><span>Total a pagar</span><span>${money(pl.price)}</span></div></div>
+  <span class="lbl">MEDIO DE PAGO</span>
+  <div class="list">${['Webpay · tarjeta de débito','Tarjeta de crédito','Transferencia bancaria (Flow)'].map((m,i)=>`<label class="li" style="cursor:pointer"><span><b>${m}</b></span><input type="radio" name="fm" ${i===0?'checked':''} style="width:20px;height:20px;accent-color:#6e665f"></label>`).join('')}</div>
+  <button class="btn" data-a="flowpay">Pagar ${money(pl.price)}</button></div>`;
+ if(P.step==='transfer')return `<div class="row"><button class="back" data-a="paycancel" aria-label="Volver">${IC.l}</button><h1 style="font-size:22px">Pago por transferencia</h1></div>
+  <div class="sum"><div><span>Plan</span><b>${esc(pl.name)} · ${esc(dd.name)}</b></div><div class="tot"><span>Monto a transferir</span><span>${money(pl.price)}</span></div></div>
+  <div class="card" style="display:flex;flex-direction:column;gap:8px"><span class="lbl">DATOS PARA TRANSFERIR</span><div style="white-space:pre-line;font-size:14px">${esc(D.settings.bank)}</div><button class="pill alt" data-a="copybank" style="align-self:flex-start">Copiar datos</button></div>
+  <label class="field">Sube tu comprobante (foto o PDF)<input type="file" id="receipt" accept="image/*,.pdf"></label>
+  <button class="btn" data-a="sendtransfer">Enviar comprobante</button>
+  <p class="fine">Catherine revisa la transferencia y tus clases se cargan apenas la apruebe. Te avisamos aquí y por correo.</p>`;
+ if(P.step==='pending')return `<h1 style="font-size:26px">Comprobante enviado</h1>
+  <div class="card" style="display:flex;flex-direction:column;gap:8px"><span class="tag warn" style="align-self:flex-start">En revisión</span><b>Plan ${esc(pl.name)} · ${esc(dd.name)} · ${money(pl.price)}</b><span style="font-size:14px;color:var(--muted)">Catherine revisará tu transferencia. Apenas la apruebe, tus ${pl.credits} clases quedarán disponibles y te llegará un aviso.</span></div>
+  <button class="btn" data-a="payend" data-v="horario">Volver al horario</button>`;
+ // done
+ const nxt=D.sessions.filter(s=>s.discId===P.discId&&s.status==='scheduled'&&!isPast(s)&&!myBook(s,me.id)&&left(s)>0).sort(sortS)[0];
+ const m=D.memberships.find(x=>x.paymentId===P.paymentId);
+ return `<h1 style="font-size:28px">¡Listo, ${esc(first(me.name))}!</h1>
+  <p style="margin:0;color:var(--muted)">Tu pago fue confirmado y tus clases ya están disponibles. Te enviamos el comprobante a tu correo.</p>
+  <div class="sum"><div><span>Plan</span><b>${esc(pl.name)} · ${esc(dd.name)}</b></div><div><span>Clases disponibles</span><b>${m?m.total-m.used:pl.credits}</b></div><div><span>Vence</span><b>${m?fDay(m.exp):''}</b></div><div class="tot"><span>Pagado con Flow</span><span>${money(pl.price)}</span></div></div>
+  ${nxt?`<span class="lbl">TU PRÓXIMA CLASE SUGERIDA · ${esc(fLong(nxt.date).toUpperCase())}</span>${vClass(nxt,me)}`:''}
+  <button class="btn alt" data-a="payend" data-v="horario">Ver el horario completo</button>
+  <button class="btn line" data-a="payend" data-v="mis">Ir a mis clases</button>`;
+}
+function vMis(me){
+ const ms=activeMems(me.id);
+ const bs=D.bookings.filter(b=>b.studentId===me.id).map(b=>({b,s:sess(b.sessionId)})).filter(x=>x.s);
+ const up=bs.filter(x=>!isPast(x.s)&&(x.b.status==='booked'||x.b.status==='waitlist')&&x.s.status==='scheduled').sort((a,b)=>sortS(a.s,b.s));
+ const hist=bs.filter(x=>isPast(x.s)||x.b.status==='cancelled'||x.s.status==='cancelled').sort((a,b)=>sortS(b.s,a.s)).slice(0,8);
+ const st={attended:['ok','Asististe'],no_show:['err','No asististe'],cancelled:['','Cancelada'],booked:['','Reservada'],waitlist:['warn','En espera']};
+ return `<h1>Mis clases</h1>
+ ${ms.length?ms.map(m=>`<div class="card"><div class="row" style="justify-content:space-between"><b>Plan ${esc(plan(m.planId).name.toLowerCase())} · ${esc(disc(m.discId).name)}</b><span class="lbl">vence ${fDay(m.exp)}</span></div><div style="font-size:14px;margin-top:4px">${m.total-m.used} de ${m.total} clases disponibles</div><div class="bar"><i style="width:${(m.total-m.used)/m.total*100}%"></i></div></div>`).join(''):vPlanCards(me)}
+ <span class="lbl">PRÓXIMAS</span>
+ ${up.length?up.map(({b,s})=>`<div class="card" style="display:flex;flex-direction:column;gap:8px"><div class="row" style="justify-content:space-between"><b>${esc(disc(s.discId).name)}</b><span class="tag ${b.status==='waitlist'?'warn':'ok'}">${b.status==='waitlist'?'En espera':'Reservada'}</span></div><span style="font-size:13px;color:var(--muted)">${fLong(s.date)} · ${s.start} – ${s.end} · ${esc(teacher(s.teacherId).name)}</span><div class="row"><a class="pill alt" style="display:inline-flex;align-items:center;text-decoration:none" href="${gcal(s)}" target="_blank" rel="noopener">Agregar al calendario</a><button class="pill soft" data-a="manage" data-v="${b.id}">${b.status==='waitlist'?'Salir de la lista':'Cancelar'}</button></div></div>`).join(''):`<div class="empty">No tienes clases reservadas.</div>`}
+ <p class="fine" style="text-align:left">Puedes cancelar sin costo hasta ${D.settings.cancelHours} horas antes de la clase.</p>
+ <span class="lbl">HISTORIAL</span>
+ ${hist.length?`<div class="list">${hist.map(({b,s})=>{const k=s.status==='cancelled'?['err','Clase cancelada']:(st[b.status]||['','']);return `<div class="li"><span><b>${esc(disc(s.discId).name)}</b><small>${fLong(s.date)} · ${s.start}</small></span><span class="tag ${k[0]}">${k[1]}</span></div>`}).join('')}</div>`:`<div class="empty">Aún no tienes historial.</div>`}`;
+}
+function vPerfil(me){
+ const ns=D.notices.filter(n=>n.studentId===me.id).sort((a,b)=>b.id-a.id);
+ return `<div class="row"><span class="av" style="width:56px;height:56px;font-size:18px">${esc(initials(me.name))}</span><div><h1 style="font-size:24px">${esc(me.name)}</h1><span class="lbl">${esc(me.email)}</span></div></div>
+ <span class="lbl">AVISOS</span>
+ ${ns.length?`<div class="list">${ns.map(n=>`<div class="li" style="${n.read?'':'background:#efe6d6;border-color:#d8c7a8'}"><span>${esc(n.text)}<small>${fDay(n.date)}</small></span></div>`).join('')}</div>`:`<div class="empty">No tienes avisos.</div>`}
+ <span class="lbl">TUS DATOS</span>
+ <form data-f="profile" class="list"><label class="field">Nombre<input name="name" value="${esc(me.name)}" required></label><label class="field">Correo<input name="email" type="email" value="${esc(me.email)}" required></label><label class="field">Teléfono<input name="phone" value="${esc(me.phone)}" placeholder="Opcional"></label><button class="btn alt">Guardar cambios</button></form>
+ <span class="lbl">STUDIO</span>
+ <div class="card" style="font-size:14px;display:flex;flex-direction:column;gap:6px"><b>${ADDR}</b><span style="color:var(--muted)">Cancelación sin costo hasta ${D.settings.cancelHours} horas antes. Si cancelas después, la clase no se devuelve.</span><a href="https://wa.me/56981890223" target="_blank" rel="noopener">Escribir por WhatsApp · +56 9 8189 0223</a></div>`;
+}
+function vSheet(me){
+ const S=U.sheet;let h='';
+ if(S.t==='book'){const s=sess(S.id),d=disc(s.discId),m=validMem(me.id,s.discId,s.date);
+  h=`<h2 style="font-size:20px">${esc(d.name)}</h2><span style="color:var(--muted);font-size:14px">${fLong(s.date)} · ${s.start} – ${s.end}<br>Con ${esc(teacher(s.teacherId).name)} · ${ADDR}</span>
+  <div class="sum"><div><span>Usa 1 clase de tu plan</span><b>${esc(plan(m.planId).name)}</b></div><div><span>Te quedarán</span><b>${m.total-m.used-1} de ${m.total}</b></div></div>
+  <button class="btn" data-a="confirmbook" data-v="${s.id}">Confirmar reserva</button><button class="btn line" data-a="closesheet">Volver</button>`;}
+ else if(S.t==='wait'){const s=sess(S.id);
+  h=`<h2 style="font-size:20px">La clase está completa</h2><span style="color:var(--muted);font-size:14px">${esc(disc(s.discId).name)} · ${fLong(s.date)} · ${s.start}<br>Si se libera un cupo, quedas inscrita automáticamente y te avisamos. La clase solo se descuenta si entras.</span>
+  <button class="btn" data-a="confirmbook" data-v="${s.id}">Unirme a la lista de espera</button><button class="btn line" data-a="closesheet">Volver</button>`;}
+ else if(S.t==='noplan'){const s=sess(S.id),d=disc(s.discId);const anyM=D.memberships.find(m=>m.studentId===me.id&&m.discId===s.discId&&m.exp>=TODAY);
+  h=`<h2 style="font-size:20px">Necesitas un plan de ${esc(d.name)}</h2><span style="color:var(--muted);font-size:14px">${anyM?(anyM.used>=anyM.total?'Ya usaste todas las clases de tu plan.':'Tu plan vence antes de esta fecha.'):'Los planes son por disciplina. Elige uno para reservar esta clase.'}</span>
+  <button class="btn" data-a="renew" data-v="${s.discId}">Ver planes de ${esc(d.name)}</button><button class="btn line" data-a="closesheet">Volver</button>`;}
+ else if(S.t==='manage'){const b=D.bookings.find(x=>x.id===S.id),s=sess(b.sessionId),hrs=hoursUntil(s),free=hrs>=D.settings.cancelHours;
+  h=`<h2 style="font-size:20px">${esc(disc(s.discId).name)}</h2><span style="color:var(--muted);font-size:14px">${fLong(s.date)} · ${s.start} – ${s.end} · ${esc(teacher(s.teacherId).name)}</span>
+  ${b.status==='waitlist'?`<span class="tag warn" style="align-self:flex-start">En lista de espera · n.º ${sWait(s).findIndex(x=>x.id===b.id)+1}</span><button class="btn danger" data-a="cancelbook" data-v="${b.id}">Salir de la lista de espera</button>`:
+  `<a class="btn alt" href="${gcal(s)}" target="_blank" rel="noopener">Agregar a Google Calendar</a>
+  <p class="fine" style="text-align:left">${free?`Puedes cancelar sin costo: la clase vuelve a tu plan.`:`Faltan menos de ${D.settings.cancelHours} horas: si cancelas, la clase no se devuelve.`}</p>
+  <button class="btn danger" data-a="cancelbook" data-v="${b.id}">${free?'Cancelar reserva':'Cancelar igual'}</button>`}
+  <button class="btn line" data-a="closesheet">Volver</button>`;}
+ else if(S.t==='msg'){h=`<h2 style="font-size:20px">${esc(S.title)}</h2><span style="color:var(--muted);font-size:14px">${esc(S.text)}</span>${S.sid?`<a class="btn alt" href="${gcal(sess(S.sid))}" target="_blank" rel="noopener">Agregar a Google Calendar</a>`:''}<button class="btn" data-a="closesheet">Listo</button>`;}
+ return `<div class="veil" data-a="veil"><div class="sheet" role="dialog" aria-modal="true">${h}</div></div>`;
+}
+
+/* ---------- PANEL DE CATHERINE ---------- */
+const PT=[['hoy','Hoy'],['horario','Horario semanal'],['calendario','Calendario'],['alumnas','Alumnas'],['planes','Planes y precios'],['pagos','Pagos'],['ajustes','Ajustes']];
+function vPanel(){
+ const pend=D.payments.filter(p=>p.status==='pending').length;
+ let m='';
+ if(U.ptab==='hoy')m=pHoy();else if(U.ptab==='horario')m=pHorario();else if(U.ptab==='calendario')m=pCal();else if(U.ptab==='alumnas')m=pAlumnas();else if(U.ptab==='planes')m=pPlanes();else if(U.ptab==='pagos')m=pPagos();else m=pAjustes();
+ return `<section class="panel" aria-label="Panel de Catherine"><aside class="side"><span class="bn">CATHERINE KINAST · STUDIO</span>${PT.map(t=>`<button data-a="ptab" data-v="${t[0]}" class="${U.ptab===t[0]?'on':''}">${t[1]}${(t[0]==='pagos'||t[0]==='hoy')&&pend?`<i>${pend}</i>`:''}</button>`).join('')}</aside>
+ <div class="pmain" id="pmain">${m}</div>${U.modal?pModal():''}</section>`;
+}
+function hello(){const h=new Date().getHours();return h<12?'Buenos días':h<20?'Buenas tardes':'Buenas noches'}
+function pHoy(){
+ const list=D.sessions.filter(s=>s.date===U.pdate).sort(sortS);
+ if(!list.find(s=>s.id===U.psel))U.psel=(list.find(s=>s.status==='scheduled')||list[0]||{}).id||null;
+ const sel=sess(U.psel);
+ const wk=monday(TODAY),wkEnd=addDays(wk,6);
+ const wkB=D.bookings.filter(b=>{const s=sess(b.sessionId);return s&&s.date>=wk&&s.date<=wkEnd&&(b.status==='booked'||b.status==='attended')}).length;
+ const act=new Set(D.memberships.filter(m=>m.exp>=TODAY&&m.used<m.total).map(m=>m.studentId)).size;
+ const mon=TODAY.slice(0,7),inc=D.payments.filter(p=>p.status==='paid'&&p.date.slice(0,7)===mon).reduce((a,p)=>a+p.amount,0);
+ const pend=D.payments.filter(p=>p.status==='pending');
+ const nextDay=D.sessions.filter(s=>s.date>U.pdate&&s.status==='scheduled').sort(sortS)[0];
+ const recent=D.payments.filter(p=>p.status==='paid').sort((a,b)=>b.date.localeCompare(a.date)||b.id-a.id).slice(0,5);
+ return `<div class="phead"><div><div class="dnav"><button data-a="pday" data-v="-1" aria-label="Día anterior">${IC.l}</button><span class="sub">${U.pdate===TODAY?'Hoy · ':''}${fLong(U.pdate)}</span><button data-a="pday" data-v="1" aria-label="Día siguiente">${IC.r}</button>${U.pdate!==TODAY?`<button class="pbtn alt sm" data-a="ptoday" style="width:auto;border-radius:10px">Hoy</button>`:''}</div><h1 style="margin-top:6px">${hello()}, Cathy</h1></div>
+ <button class="pbtn" data-a="m-extra" data-v="${U.pdate}">+ Nueva clase</button></div>
+ <div class="tiles"><div class="tile"><span>Reservas esta semana</span><b>${wkB}</b></div><div class="tile"><span>Alumnas con plan activo</span><b>${act}</b></div><div class="tile"><span>Ingresos de ${MON[new Date().getMonth()]}</span><b>${money(inc)}</b></div><div class="tile"><span>Transferencias por aprobar</span><b>${pend.length}</b></div></div>
+ ${pend.length?`<section class="sec" style="border-color:#d8c7a8;background:#f6efe3"><h2>Transferencias por aprobar</h2><div class="scroll"><table class="stack"><thead><tr><th>FECHA</th><th>ALUMNA</th><th>PLAN</th><th>MONTO</th><th>COMPROBANTE</th><th></th></tr></thead><tbody>${pend.map(p=>`<tr><td>${fDay(p.date)}</td><td>${esc(student(p.studentId).name)}</td><td>${esc(plan(p.planId).name)} · ${esc(disc(p.discId).name)}</td><td class="n">${money(p.amount)}</td><td>${p.receipt?`<button class="pbtn alt sm" data-a="m-receipt" data-v="${p.id}">Ver comprobante</button>`:'—'}</td><td class="n"><button class="pbtn sm" data-a="approve" data-v="${p.id}">Aprobar</button> <button class="pbtn alt sm" data-a="reject" data-v="${p.id}">Rechazar</button></td></tr>`).join('')}</tbody></table></div><span class="legend">Al aprobar, las clases se cargan solas al plan de la alumna y le llega un aviso.</span></section>`:''}
+ <div class="cols"><section class="sec" style="flex:3 1 420px"><h2>Clases del día</h2>
+ ${list.length?`<div class="scroll"><table><thead><tr><th>HORA</th><th>CLASE</th><th>PROFESORA</th><th>RESERVAS</th><th></th></tr></thead><tbody>${list.map(s=>{const n=sBook(s).length,w=sWait(s).length;return `<tr class="click ${s.id===U.psel?'sel':''}" data-a="psel" data-v="${s.id}"><td style="font-weight:600;white-space:nowrap">${s.start}</td><td>${esc(disc(s.discId).name)}${s.extra?' <span class="tag">Especial</span>':''}${s.status==='cancelled'?' <span class="tag err">Cancelada</span>':''}</td><td>${esc(teacher(s.teacherId).name)}</td><td style="white-space:nowrap">${n} de ${s.cap}${w?` · ${w} en espera`:''}</td><td class="n"><a href="#" data-a="psel" data-v="${s.id}" style="font-weight:600">Ver lista</a></td></tr>`}).join('')}</tbody></table></div>`:`<div class="empty">No hay clases este día.${nextDay?`<br><a href="#" data-a="pgo" data-v="${nextDay.date}">Ir a la próxima: ${fLong(nextDay.date)}</a>`:''}</div>`}
+ </section>
+ <section class="sec" style="flex:2 1 280px">${sel?pAttendance(sel):'<h2>Lista de la clase</h2><div class="empty">Elige una clase para ver quiénes vienen.</div>'}</section></div>
+ <section class="sec"><h2>Pagos recientes</h2><div class="scroll"><table class="stack"><thead><tr><th>FECHA</th><th>ALUMNA</th><th>PLAN</th><th>MONTO</th><th>ESTADO</th></tr></thead><tbody>${recent.map(p=>`<tr><td>${fDay(p.date)}</td><td>${esc(student(p.studentId).name)}</td><td>${esc(plan(p.planId).name)} · ${esc(disc(p.discId).name)}</td><td class="n">${money(p.amount)}</td><td class="ok">Pagado · ${p.method==='flow'?'Flow':p.method==='transfer'?'Transferencia':'Manual'} · clases cargadas</td></tr>`).join('')}</tbody></table></div></section>`;
+}
+function pAttendance(s){
+ const bs=sBook(s),ws=sWait(s);const can=s.date<=TODAY&&s.status==='scheduled';
+ const pm=b=>{const m=D.memberships.find(x=>x.id===b.membershipId);return m?plan(m.planId).name.toLowerCase():''};
+ return `<h2>${esc(disc(s.discId).name)} · ${s.start}</h2><span class="sub" style="font-size:13px;color:var(--muted)">${fLong(s.date)} · ${bs.length} de ${s.cap} reservas${s.status==='cancelled'?' · clase cancelada':''}</span>
+ ${s.status==='scheduled'?`<span style="font-size:13px;color:var(--muted)">${can?'Marca asistencia al llegar':'La asistencia se marca el día de la clase'}</span>`:''}
+ ${bs.length?bs.map(b=>`<label class="att"><input type="checkbox" data-a="attend" data-v="${b.id}" ${b.status==='attended'?'checked':''} ${can?'':'disabled'}> ${esc(student(b.studentId).name)} <small>${esc(pm(b))}</small></label>`).join(''):`<div class="empty">Sin reservas todavía.</div>`}
+ ${ws.length?`<span class="lbl" style="margin-top:6px">LISTA DE ESPERA</span>${ws.map((b,i)=>`<div class="att"><span style="width:19px;text-align:center;font-weight:700">${i+1}</span>${esc(student(b.studentId).name)}</div>`).join('')}`:''}
+ ${s.status==='scheduled'&&!isPast(s)?`<div class="row" style="margin-top:6px;flex-wrap:wrap"><button class="pbtn alt sm" data-a="m-move" data-v="${s.id}">Mover</button><button class="pbtn alt sm" data-a="m-cap" data-v="${s.id}">Cambiar cupos</button><button class="pbtn alt sm" data-a="m-cancel" data-v="${s.id}" style="color:var(--err)">Cancelar clase</button></div>`:''}`;
+}
+function pHorario(){
+ return `<div class="phead"><div><h1>Horario semanal</h1><span class="sub">Lo que se repite cada semana. Los cambios se aplican desde hoy en las próximas ${D.settings.weeksAhead} semanas del calendario.</span></div><button class="pbtn" data-a="m-slot" data-v="0">+ Agregar clase al horario</button></div>
+ <section class="sec"><div class="wgrid">${DOWL.map((n,i)=>`<div class="wcol"><span>${cap1(n).toUpperCase()}</span>${D.slots.filter(s=>s.active&&s.wd===i+1).sort((a,b)=>a.start.localeCompare(b.start)).map(s=>`<button class="slot" data-a="m-slot" data-v="${s.id}"><strong>${s.start} – ${s.end}</strong><b>${esc(disc(s.discId).name)}</b>${esc(teacher(s.teacherId).name)}<br>${s.cap} cupos</button>`).join('')}</div>`).join('')}</div></section>
+ <p class="legend">Haz clic en una clase para editar su día, hora, profesora o cupos. Si hay alumnas inscritas en fechas afectadas, se les avisa y se les devuelve la clase cuando corresponde.</p>`;
+}
+function pCal(){
+ const days=[...Array(7)].map((_,i)=>addDays(U.cweek,i));
+ const wl=pd(U.cweek),we=pd(addDays(U.cweek,6));
+ return `<div class="phead"><div><h1>Calendario</h1><div class="dnav" style="margin-top:6px"><button data-a="cweek" data-v="-1" aria-label="Semana anterior">${IC.l}</button><span class="sub">Semana del ${wl.getDate()} de ${MON[wl.getMonth()]} al ${we.getDate()} de ${MON[we.getMonth()]}</span><button data-a="cweek" data-v="1" aria-label="Semana siguiente">${IC.r}</button></div></div><button class="pbtn" data-a="m-extra" data-v="">+ Clase especial</button></div>
+ <p class="legend" style="margin:0">Cambios de una sola fecha: cancelar por feriado, mover de hora o agregar un taller. El horario semanal no se modifica.</p>
+ ${days.map(d=>{const l=D.sessions.filter(s=>s.date===d).sort(sortS);if(!l.length)return '';return `<div class="day-h">${fLong(d).toUpperCase()}</div>${l.map(s=>{const n=sBook(s).length,w=sWait(s).length,past=isPast(s);return `<div class="srow ${s.status==='cancelled'?'cx':''}"><span class="tm">${s.start} – ${s.end}</span><span class="nm"><b>${esc(disc(s.discId).name)}</b> ${s.extra?'<span class="tag">Especial</span>':''}${s.moved?' <span class="tag warn">Movida</span>':''}${s.status==='cancelled'?' <span class="tag err">Cancelada</span>':''}<small>${esc(teacher(s.teacherId).name)} · ${n} de ${s.cap} reservas${w?' · '+w+' en espera':''}</small></span><span class="acts"><button class="pbtn alt sm" data-a="pgo" data-v="${s.date}" data-s="${s.id}">Ver lista</button>${s.status==='scheduled'&&!past?`<button class="pbtn alt sm" data-a="m-move" data-v="${s.id}">Mover</button><button class="pbtn alt sm" data-a="m-cancel" data-v="${s.id}">Cancelar</button>`:''}</span></div>`}).join('')}`}).join('')||'<div class="empty">No hay clases esta semana.</div>'}`;
+}
+function pAlumnas(){
+ const rows=D.students.map(u=>{const ms=activeMems(u.id);const nb=D.bookings.filter(b=>b.studentId===u.id&&b.status==='booked').map(b=>sess(b.sessionId)).filter(s=>s&&!isPast(s)).sort(sortS)[0];return{u,ms,nb}});
+ return `<div class="phead"><div><h1>Alumnas</h1><span class="sub">${D.students.length} alumnas registradas</span></div><input id="q" type="search" placeholder="Buscar por nombre o correo" style="font-size:15px;border:1px solid var(--line);border-radius:10px;padding:10px 12px;min-height:44px;background:var(--card);width:min(280px,100%)"></div>
+ <section class="sec"><div class="scroll"><table class="stack" id="stbl"><thead><tr><th>ALUMNA</th><th>PLAN ACTIVO</th><th>CLASES DISP.</th><th>VENCE</th><th>PRÓXIMA CLASE</th></tr></thead><tbody>${rows.map(({u,ms,nb})=>`<tr class="click" data-a="m-student" data-v="${u.id}" data-q="${esc((u.name+' '+u.email).toLowerCase())}"><td><b>${esc(u.name)}</b><br><span style="font-size:12px;color:var(--muted)">${esc(u.email)}</span></td><td>${ms.length?ms.map(m=>esc(plan(m.planId).name+' · '+disc(m.discId).name)).join('<br>'):'<span style="color:var(--muted)">Sin plan</span>'}</td><td class="n">${ms.length?ms.map(m=>`<span class="${m.total-m.used<=1?'warnt':''}">${m.total-m.used} de ${m.total}</span>`).join('<br>'):'—'}</td><td style="white-space:nowrap">${ms.length?ms.map(m=>fDay(m.exp)).join('<br>'):'—'}</td><td>${nb?esc(disc(nb.discId).name)+' · '+fShort(nb.date)+' '+nb.start:'—'}</td></tr>`).join('')}</tbody></table></div></section>`;
+}
+function pPlanes(){
+ return `<div class="phead"><div><h1>Planes y precios</h1><span class="sub">Lo que ven las alumnas al comprar. Los cambios no afectan planes ya pagados.</span></div></div>
+ <form class="sec inl" data-f="plans"><h2>Planes</h2><div class="scroll"><table><thead><tr><th>NOMBRE</th><th>CLASES</th><th>VÁLIDO (DÍAS)</th><th>PRECIO (CLP)</th><th>DESCRIPCIÓN</th><th>DESTACADO</th><th>ACTIVO</th></tr></thead><tbody>${D.plans.map(p=>`<tr><td><input name="name_${p.id}" value="${esc(p.name)}" required style="min-width:110px"></td><td><input name="credits_${p.id}" type="number" min="1" value="${p.credits}" style="width:74px"></td><td><input name="days_${p.id}" type="number" min="1" value="${p.days}" style="width:80px"></td><td><input name="price_${p.id}" type="number" min="0" step="1000" value="${p.price}" style="width:110px"></td><td><input name="detail_${p.id}" value="${esc(p.detail||'')}" style="min-width:170px"></td><td><input type="radio" name="feat" value="${p.id}" ${p.featured?'checked':''} style="width:20px;height:20px;accent-color:#6e665f"></td><td><input type="checkbox" name="active_${p.id}" ${p.active?'checked':''} style="width:20px;height:20px;accent-color:#6e665f"></td></tr>`).join('')}</tbody></table></div>
+ <div class="row"><button class="pbtn">Guardar planes</button><button type="button" class="pbtn alt" data-a="addplan">+ Agregar plan</button></div></form>
+ <form class="sec inl" data-f="discs"><h2>Disciplinas</h2><div class="scroll"><table><thead><tr><th>NOMBRE</th><th>TIPO</th><th>PROFESORA</th><th>CUPOS POR DEFECTO</th></tr></thead><tbody>${D.disciplines.map(d=>`<tr><td><input name="name_${d.id}" value="${esc(d.name)}" required style="min-width:150px"></td><td><input name="kind_${d.id}" value="${esc(d.kind)}" style="min-width:190px"></td><td><select name="t_${d.id}">${D.teachers.map(t=>`<option value="${t.id}" ${t.id===d.teacherId?'selected':''}>${esc(t.name)}</option>`).join('')}</select></td><td><input name="cap_${d.id}" type="number" min="1" value="${d.cap}" style="width:80px"></td></tr>`).join('')}</tbody></table></div>
+ <div class="row"><button class="pbtn">Guardar disciplinas</button><button type="button" class="pbtn alt" data-a="adddisc">+ Agregar disciplina</button></div></form>
+ <form class="sec inl" data-f="teacher"><h2>Profesoras</h2><div style="font-size:14px">${D.teachers.map(t=>esc(t.name)).join(' · ')}</div><div class="row"><input name="tname" placeholder="Nombre de la nueva profesora" required style="max-width:300px"><button class="pbtn sm">Agregar</button></div></form>`;
+}
+function payRows(){
+ const f=U.pf;
+ return D.payments.filter(p=>(!f.m||p.date.slice(0,7)===f.m)&&(!f.st||p.studentId==f.st)&&(!f.dc||p.discId==f.dc)&&(!f.es||p.status===f.es)).sort((a,b)=>b.date.localeCompare(a.date)||b.id-a.id);
+}
+function pPagos(){
+ const months=[...new Set(D.payments.map(p=>p.date.slice(0,7)))].sort().reverse();
+ const rows=payRows(),tot=rows.filter(p=>p.status==='paid').reduce((a,p)=>a+p.amount,0);
+ const est={paid:['ok','Pagado'],pending:['warnt','Por aprobar'],rejected:['errt','Rechazado']};
+ const mlabel=m=>{const[y,mm]=m.split('-');return cap1(MON[+mm-1])+' '+y};
+ return `<div class="phead"><div><h1>Pagos</h1><span class="sub">Historial de pagos por alumna, mes o disciplina.</span></div><button class="pbtn alt" data-a="csv">Copiar como planilla (CSV)</button></div>
+ <div class="filters"><select data-pf="m" aria-label="Mes"><option value="">Todos los meses</option>${months.map(m=>`<option value="${m}" ${U.pf.m===m?'selected':''}>${mlabel(m)}</option>`).join('')}</select>
+ <select data-pf="st" aria-label="Alumna"><option value="">Todas las alumnas</option>${D.students.map(u=>`<option value="${u.id}" ${U.pf.st==u.id?'selected':''}>${esc(u.name)}</option>`).join('')}</select>
+ <select data-pf="dc" aria-label="Disciplina"><option value="">Todas las disciplinas</option>${D.disciplines.map(d=>`<option value="${d.id}" ${U.pf.dc==d.id?'selected':''}>${esc(d.name)}</option>`).join('')}</select>
+ <select data-pf="es" aria-label="Estado"><option value="">Todos los estados</option><option value="paid" ${U.pf.es==='paid'?'selected':''}>Pagado</option><option value="pending" ${U.pf.es==='pending'?'selected':''}>Por aprobar</option><option value="rejected" ${U.pf.es==='rejected'?'selected':''}>Rechazado</option></select></div>
+ <div class="tiles"><div class="tile"><span>Pagos en la selección</span><b>${rows.length}</b></div><div class="tile"><span>Total pagado</span><b>${money(tot)}</b></div></div>
+ <section class="sec"><div class="scroll"><table class="stack"><thead><tr><th>FECHA</th><th>ALUMNA</th><th>PLAN</th><th>MEDIO</th><th>N.º ORDEN</th><th>MONTO</th><th>ESTADO</th></tr></thead><tbody>${rows.map(p=>{const e=est[p.status]||['',''];return `<tr><td style="white-space:nowrap">${fDay(p.date)}</td><td>${esc(student(p.studentId).name)}</td><td>${esc(plan(p.planId).name)} · ${esc(disc(p.discId).name)}</td><td>${p.method==='flow'?'Flow':p.method==='transfer'?'Transferencia':'Manual'}${p.receipt?` · <a href="#" data-a="m-receipt" data-v="${p.id}">ver comprobante</a>`:''}</td><td>${esc(p.order||'—')}</td><td class="n">${money(p.amount)}</td><td class="${e[0]}">${e[1]}${p.status==='pending'?` <button class="pbtn sm" data-a="approve" data-v="${p.id}">Aprobar</button>`:''}</td></tr>`}).join('')||'<tr><td colspan="7">No hay pagos con estos filtros.</td></tr>'}</tbody></table></div></section>`;
+}
+function pAjustes(){
+ return `<div class="phead"><div><h1>Ajustes</h1><span class="sub">Reglas de reservas y datos para transferencias.</span></div></div>
+ <form class="sec" data-f="settings" style="max-width:620px"><label class="field">Cancelación sin costo hasta (horas antes de la clase)<input name="ch" type="number" min="0" max="72" value="${D.settings.cancelHours}"></label>
+ <label class="field">Semanas del calendario abiertas para reservar<select name="wa">${[2,4,6,8].map(n=>`<option value="${n}" ${D.settings.weeksAhead===n?'selected':''}>${n} semanas</option>`).join('')}</select></label>
+ <label class="field">Datos bancarios para transferencias<textarea name="bank">${esc(D.settings.bank)}</textarea></label>
+ <button class="pbtn" style="align-self:flex-start">Guardar ajustes</button></form>`;
+}
+function pModal(){
+ const M=U.modal;let h='';
+ const opt=(arr,v,f)=>arr.map(x=>`<option value="${x.id}" ${x.id==v?'selected':''}>${esc(f(x))}</option>`).join('');
+ if(M.t==='slot'){const s=D.slots.find(x=>x.id===M.id)||{discId:1,wd:2,start:'09:00',end:'10:00',teacherId:1,cap:12};
+  h=`<h2 style="font-size:20px">${M.id?'Editar clase del horario':'Nueva clase en el horario'}</h2>
+  <form data-f="slot" class="list"><div class="grid2"><label class="field">Disciplina<select name="disc">${opt(D.disciplines,s.discId,x=>x.name)}</select></label><label class="field">Día<select name="wd">${DOWL.map((n,i)=>`<option value="${i+1}" ${s.wd===i+1?'selected':''}>${cap1(n)}</option>`).join('')}</select></label>
+  <label class="field">Inicio<input name="start" type="time" value="${s.start}" required></label><label class="field">Término<input name="end" type="time" value="${s.end}" required></label>
+  <label class="field">Profesora<select name="t">${opt(D.teachers,s.teacherId,x=>x.name)}</select></label><label class="field">Cupos<input name="cap" type="number" min="1" value="${s.cap}" required></label></div>
+  <div class="row" style="flex-wrap:wrap"><button class="pbtn">Guardar</button>${M.id?`<button type="button" class="pbtn alt" data-a="delslot" data-v="${M.id}" style="color:var(--err)">Quitar del horario</button>`:''}<button type="button" class="pbtn alt" data-a="closemodal">Cancelar</button></div></form>`;}
+ else if(M.t==='move'){const s=sess(M.id);
+  h=`<h2 style="font-size:20px">Mover ${esc(disc(s.discId).name)}</h2><span class="sub" style="color:var(--muted);font-size:14px">Solo cambia esta fecha (${fLong(s.date)} ${s.start}). ${sBook(s).length?`Se avisará a ${sBook(s).length} alumna${sBook(s).length>1?'s':''} inscrita${sBook(s).length>1?'s':''}.`:''}</span>
+  <form data-f="move" class="list"><div class="grid2"><label class="field">Fecha<input name="date" type="date" value="${s.date}" min="${TODAY}" required></label><span></span><label class="field">Inicio<input name="start" type="time" value="${s.start}" required></label><label class="field">Término<input name="end" type="time" value="${s.end}" required></label></div>
+  <div class="row"><button class="pbtn">Mover clase</button><button type="button" class="pbtn alt" data-a="closemodal">Volver</button></div></form>`;}
+ else if(M.t==='cancel'){const s=sess(M.id),n=sBook(s).length,w=sWait(s).length;
+  h=`<h2 style="font-size:20px">Cancelar ${esc(disc(s.discId).name)}</h2><span style="font-size:14px;color:var(--muted)">${fLong(s.date)} · ${s.start}. ${n?`Hay ${n} alumna${n>1?'s':''} inscrita${n>1?'s':''}${w?' y '+w+' en espera':''}: se les devolverá la clase a su plan y recibirán un aviso.`:'No hay alumnas inscritas.'}</span>
+  <form data-f="cancel" class="list"><label class="field">Motivo (lo verán las alumnas)<input name="reason" placeholder="Ej.: feriado, la profesora está enferma"></label>
+  <div class="row"><button class="pbtn danger">Cancelar clase</button><button type="button" class="pbtn alt" data-a="closemodal">Volver</button></div></form>`;}
+ else if(M.t==='cap'){const s=sess(M.id);
+  h=`<h2 style="font-size:20px">Cupos de ${esc(disc(s.discId).name)}</h2><span style="font-size:14px;color:var(--muted)">${fLong(s.date)} · ${s.start}. Hay ${sBook(s).length} reservas. Si subes los cupos, entran solas las alumnas en espera.</span>
+  <form data-f="cap" class="list"><label class="field">Cupos para esta clase<input name="cap" type="number" min="${sBook(s).length||1}" value="${s.cap}" required></label><div class="row"><button class="pbtn">Guardar</button><button type="button" class="pbtn alt" data-a="closemodal">Volver</button></div></form>`;}
+ else if(M.t==='extra'){
+  h=`<h2 style="font-size:20px">Nueva clase especial</h2><span style="font-size:14px;color:var(--muted)">Se agrega solo en la fecha que elijas (taller, clase extra o reemplazo).</span>
+  <form data-f="extra" class="list"><div class="grid2"><label class="field">Disciplina<select name="disc">${opt(D.disciplines,1,x=>x.name)}</select></label><label class="field">Fecha<input name="date" type="date" value="${M.date&&M.date>=TODAY?M.date:TODAY}" min="${TODAY}" required></label>
+  <label class="field">Inicio<input name="start" type="time" value="10:00" required></label><label class="field">Término<input name="end" type="time" value="11:00" required></label>
+  <label class="field">Profesora<select name="t">${opt(D.teachers,1,x=>x.name)}</select></label><label class="field">Cupos<input name="cap" type="number" min="1" value="12" required></label></div>
+  <div class="row"><button class="pbtn">Agregar clase</button><button type="button" class="pbtn alt" data-a="closemodal">Volver</button></div></form>`;}
+ else if(M.t==='student'){const u=student(M.id),ms=D.memberships.filter(m=>m.studentId===u.id).sort((a,b)=>b.exp.localeCompare(a.exp));
+  const bs=D.bookings.filter(b=>b.studentId===u.id).map(b=>({b,s:sess(b.sessionId)})).filter(x=>x.s).sort((a,b)=>sortS(b.s,a.s)).slice(0,8);
+  const lab={booked:'Reservada',attended:'Asistió',no_show:'No asistió',cancelled:'Cancelada',waitlist:'En espera'};
+  h=`<h2 style="font-size:22px">${esc(u.name)}</h2><span style="font-size:14px;color:var(--muted)">${esc(u.email)}${u.phone?' · '+esc(u.phone):''}</span>
+  <span class="lbl">PLANES</span>${ms.length?ms.map(m=>`<div class="li"><span><b>${esc(plan(m.planId).name)} · ${esc(disc(m.discId).name)}</b><small>${m.total-m.used} de ${m.total} clases · ${m.exp>=TODAY?'vence':'venció'} el ${fDay(m.exp)}</small></span>${m.exp>=TODAY?`<button class="pbtn alt sm" data-a="gift" data-v="${m.id}">+1 clase</button>`:'<span class="tag">Vencido</span>'}</div>`).join(''):'<div class="empty">Sin planes.</div>'}
+  <form data-f="manual" class="list" style="background:var(--soft);border-radius:12px;padding:12px"><span class="lbl">CARGAR PLAN PAGADO EN EFECTIVO U OTRO MEDIO</span><div class="grid2"><label class="field">Plan<select name="plan">${opt(D.plans.filter(p=>p.active),1,x=>x.name+' · '+money(x.price))}</select></label><label class="field">Disciplina<select name="disc">${opt(D.disciplines,2,x=>x.name)}</select></label></div><button class="pbtn sm" style="align-self:flex-start">Cargar plan</button></form>
+  <span class="lbl">PAGOS</span>${D.payments.filter(p=>p.studentId===u.id).sort((a,b)=>b.date.localeCompare(a.date)).slice(0,6).map(p=>`<div class="li"><span><b>${esc(plan(p.planId).name)} · ${esc(disc(p.discId).name)} · ${money(p.amount)}</b><small>${fDay(p.date)} · ${p.method==='flow'?'Flow':p.method==='transfer'?'Transferencia':'Manual'} · ${p.status==='paid'?'Pagado':p.status==='pending'?'Por aprobar':'Rechazado'}</small></span>${p.receipt?`<button class="pbtn alt sm" data-a="m-receipt" data-v="${p.id}">Comprobante</button>`:''}</div>`).join('')||'<div class="empty">Sin pagos.</div>'}
+  <span class="lbl">ÚLTIMAS CLASES</span>${bs.length?bs.map(({b,s})=>`<div class="li"><span><b>${esc(disc(s.discId).name)}</b><small>${fShort(s.date)} · ${s.start}</small></span><span class="tag">${lab[b.status]}</span></div>`).join(''):'<div class="empty">Sin clases.</div>'}
+  <button class="pbtn alt" data-a="closemodal" style="align-self:flex-start">Cerrar</button>`;}
+ else if(M.t==='receipt'){const p=D.payments.find(x=>x.id===M.id),u=student(p.studentId);const isImg=p.receiptData&&p.receiptData.startsWith('data:image');
+  h=`<h2 style="font-size:20px">Comprobante de ${esc(u.name)}</h2><span style="font-size:14px;color:var(--muted)">${esc(plan(p.planId).name)} · ${esc(disc(p.discId).name)} · ${money(p.amount)} · enviado el ${fDay(p.date)}<br>Archivo: ${esc(p.receipt||'—')}</span>
+  ${isImg?`<img src="${p.receiptData}" alt="Comprobante de transferencia de ${esc(u.name)}" style="width:100%;max-height:60vh;object-fit:contain;background:#fff;border:1px solid var(--line);border-radius:12px">`:`<div class="empty">${p.receiptData?'Es un PDF: en la app real se abre en una pestaña nueva.':'No se adjuntó una imagen.'}</div>`}
+  <span style="font-size:13px;color:var(--muted)">Revisa que el monto, la fecha y el destinatario coincidan con tu cuenta antes de aprobar.</span>
+  <div class="row" style="flex-wrap:wrap">${p.status==='pending'?`<button class="pbtn" data-a="approve" data-v="${p.id}">Aprobar y cargar clases</button><button class="pbtn alt" data-a="reject" data-v="${p.id}">Rechazar</button>`:`<span class="tag ${p.status==='paid'?'ok':'err'}">${p.status==='paid'?'Aprobado':'Rechazado'}</span>`}<button class="pbtn alt" data-a="closemodal">Cerrar</button></div>`;}
+ else if(M.t==='csv'){h=`<h2 style="font-size:20px">Planilla de pagos</h2><span style="font-size:14px;color:var(--muted)">Copia este texto y pégalo en Excel o Google Sheets.</span><textarea readonly style="width:100%;min-height:220px;font-size:12px;border:1px solid var(--line);border-radius:10px;padding:10px">${esc(M.text)}</textarea><button class="pbtn alt" data-a="closemodal" style="align-self:flex-start">Cerrar</button>`;}
+ return `<div class="pveil" data-a="pveil"><div class="modal" role="dialog" aria-modal="true">${h}</div></div>`;
+}
+
+/* ---------- render ---------- */
+const app=document.getElementById('app');
+function render(keep=true){
+ const sc=document.getElementById('scr'),pm=document.getElementById('pmain');
+ const a=keep&&sc?sc.scrollTop:0,b=keep&&pm?pm.scrollTop:0;
+ const wide=innerWidth>=1180;if(!wide&&U.mode==='both')U.mode='alumna';
+ const showA=U.mode!=='panel',showP=U.mode!=='alumna';
+ app.innerHTML=`<header class="top"><b>Demo · App de reservas STUDIO<small>datos de ejemplo</small></b>
+ <div class="seg" role="tablist">${wide?`<button data-a="mode" data-v="both" class="${U.mode==='both'?'on':''}">Ambas</button>`:''}<button data-a="mode" data-v="alumna" class="${U.mode==='alumna'?'on':''}">App alumna</button><button data-a="mode" data-v="panel" class="${U.mode==='panel'?'on':''}">Panel de Catherine</button></div>
+ ${showA?`<select data-a="who" aria-label="Ver la app como">${D.students.map(u=>`<option value="${u.id}" ${u.id===D.me?'selected':''}>Alumna: ${esc(u.name)}</option>`).join('')}</select>`:''}
+ <button class="ghost" data-a="reset">Reiniciar demo</button></header>
+ <main class="stage">${showA?vPhone():''}${showP?vPanel():''}</main>`;
+ const sc2=document.getElementById('scr'),pm2=document.getElementById('pmain');
+ if(sc2)sc2.scrollTop=a;if(pm2)pm2.scrollTop=b;
+}
+const go=(fn,keep=true)=>{fn();save();render(keep);};
+const topScr=()=>{const s=document.getElementById('scr');if(s)s.scrollTop=0;};
+
+/* ---------- eventos ---------- */
+app.addEventListener('click',e=>{
+ const el=e.target.closest('[data-a]');if(!el)return;
+ const a=el.dataset.a,v=el.dataset.v,n=+v;
+ if(a==='veil'||a==='pveil'){if(e.target===el){U.sheet=null;U.modal=null;render();}return;}
+ if(el.tagName==='A'&&el.getAttribute('href')==='#')e.preventDefault();
+ if(a==='attend'||a==='who')return;
+ switch(a){
+  case 'mode':U.mode=v;render(false);break;
+  case 'reset':try{localStorage.removeItem(KEY)}catch(_){};seed();save();resetUI();render(false);toast('Demo reiniciado con los datos de ejemplo.');break;
+  case 'tab':U.tab=v;U.pay=null;U.sheet=null;if(v==='perfil'){render(false);D.notices.filter(x=>x.studentId===D.me).forEach(x=>x.read=true);save();}else render(false);break;
+  case 'week':{const w=addDays(U.week,7*n);U.week=w;U.day=w<=TODAY&&TODAY<=addDays(w,6)?TODAY:(D.sessions.filter(s=>s.date>=w&&s.date<=addDays(w,6)&&s.status==='scheduled').sort(sortS)[0]||{date:w}).date;render();break;}
+  case 'day':U.day=v;render();break;
+  case 'trybook':{const s=sess(n),me=D.me;if(!validMem(me,s.discId,s.date)){U.sheet={t:'noplan',id:n};}else if(left(s)<=0){U.sheet={t:'wait',id:n};}else U.sheet={t:'book',id:n};render();break;}
+  case 'confirmbook':go(()=>{const s=sess(n),r=doBook(s,D.me);
+   if(r==='ok')U.sheet={t:'msg',title:'¡Reserva confirmada!',text:`${disc(s.discId).name} · ${fLong(s.date)} a las ${s.start}. Te esperamos.`,sid:s.id};
+   else if(r==='wait')U.sheet={t:'msg',title:'Estás en la lista de espera',text:`Si se libera un cupo en ${disc(s.discId).name} (${fShort(s.date)} ${s.start}) quedas inscrita automáticamente.`};
+   else if(r==='noplan')U.sheet={t:'noplan',id:n};else U.sheet=null;});break;
+  case 'manage':U.sheet={t:'manage',id:n};render();break;
+  case 'cancelbook':go(()=>{const b=D.bookings.find(x=>x.id===n);const was=b.status;const r=cancelBooking(b,'student');
+   U.sheet={t:'msg',title:was==='waitlist'?'Saliste de la lista de espera':'Reserva cancelada',text:was==='waitlist'?'Ya no estás en la lista de espera.':(r?'La clase volvió a tu plan.':'Cancelaste con menos de '+D.settings.cancelHours+' horas: la clase no se devuelve.')};});break;
+  case 'closesheet':U.sheet=null;render();break;
+  case 'renew':U.planDisc=n;U.tab='planes';U.sheet=null;U.pay=null;render(false);break;
+  case 'pdisc':U.planDisc=n;render();break;
+  case 'pplan':U.planId=n;render();break;
+  case 'pmeth':U.payMethod=v;render();break;
+  case 'startpay':U.pay={step:U.payMethod,planId:U.planId,discId:U.planDisc};render(false);break;
+  case 'paycancel':U.pay=null;render(false);break;
+  case 'flowpay':go(()=>{const p=payFlow(D.me,U.pay.planId,U.pay.discId);U.pay={...U.pay,step:'done',paymentId:p.id};},false);toast('Pago recibido: el plan aparece en el panel de Catherine.');break;
+  case 'sendtransfer':{const f=document.getElementById('receipt');const file=f&&f.files[0];const name=file?file.name:'comprobante-ejemplo.svg';const P=U.pay;el.disabled=true;
+   readReceipt(file).then(data=>{go(()=>{D.payments.push({id:nid(),studentId:D.me,planId:P.planId,discId:P.discId,amount:plan(P.planId).price,method:'transfer',status:'pending',date:TODAY,receipt:name,receiptData:data||(file?null:sampleReceipt(student(D.me).name,plan(P.planId).price))});U.pay={...P,step:'pending'};},false);toast('Comprobante enviado: aparece en el panel de Catherine para aprobar.');});break;}
+  case 'payend':U.pay=null;U.tab=v;render(false);break;
+  case 'copybank':if(navigator.clipboard)navigator.clipboard.writeText(D.settings.bank).then(()=>toast('Datos copiados.'),()=>toast('No se pudo copiar; selecciona el texto.'));else toast('Selecciona el texto para copiarlo.');break;
+  // panel
+  case 'ptab':U.ptab=v;U.modal=null;render(false);break;
+  case 'pday':U.pdate=addDays(U.pdate,n);U.psel=null;render();break;
+  case 'ptoday':U.pdate=TODAY;U.psel=null;render();break;
+  case 'pgo':U.ptab='hoy';U.pdate=v;U.psel=el.dataset.s?+el.dataset.s:null;render(false);break;
+  case 'psel':U.psel=n;render();break;
+  case 'approve':go(()=>{const p=D.payments.find(x=>x.id===n);approvePayment(p);U.modal=null;});toast(`Transferencia aprobada: se cargaron las clases a ${student(D.payments.find(x=>x.id===n).studentId).name}.`);break;
+  case 'reject':go(()=>{const p=D.payments.find(x=>x.id===n);U.modal=null;p.status='rejected';p.reviewedAt=TODAY;notify(p.studentId,'No pudimos confirmar tu transferencia. Escríbenos por WhatsApp para revisarla.');});toast('Transferencia rechazada; la alumna recibió un aviso.');break;
+  case 'cweek':U.cweek=addDays(U.cweek,7*n);render();break;
+  case 'm-slot':U.modal={t:'slot',id:n};render();break;
+  case 'm-move':U.modal={t:'move',id:n};render();break;
+  case 'm-cancel':U.modal={t:'cancel',id:n};render();break;
+  case 'm-cap':U.modal={t:'cap',id:n};render();break;
+  case 'm-extra':U.modal={t:'extra',date:v};render();break;
+  case 'm-receipt':U.modal={t:'receipt',id:n};render();break;
+  case 'm-student':U.modal={t:'student',id:n};render();break;
+  case 'closemodal':U.modal=null;render();break;
+  case 'delslot':{let k=0;go(()=>{const sl=D.slots.find(x=>x.id===n);sl.active=false;for(const s of D.sessions.filter(s=>s.slotId===n&&s.status==='scheduled'&&!isPast(s)&&s.date>=TODAY)){if(sBook(s).length||sWait(s).length)k+=cancelSession(s,'la clase salió del horario');else D.sessions.splice(D.sessions.indexOf(s),1);}U.modal=null;});toast(k?`Clase quitada del horario. Se avisó a ${k} alumnas y se les devolvieron sus clases.`:'Clase quitada del horario.');break;}
+  case 'gift':go(()=>{const m=D.memberships.find(x=>x.id===n);m.total++;notify(m.studentId,`Catherine te regaló 1 clase extra en tu plan de ${disc(m.discId).name}.`);});toast('Se agregó 1 clase al plan.');break;
+  case 'addplan':go(()=>{D.plans.push({id:nid(),name:'Nuevo plan',credits:8,days:60,price:180000,featured:false,active:false,detail:'8 clases · 2 meses'});});toast('Plan agregado (inactivo). Edítalo y actívalo.');break;
+  case 'adddisc':go(()=>{D.disciplines.push({id:nid(),name:'Nueva disciplina',kind:'',teacherId:1,cap:12,tint:'#e5dfd2'});});break;
+  case 'csv':{const rows=payRows();const q=s=>'"'+String(s).replace(/"/g,'""')+'"';
+   const text=['Fecha,Alumna,Correo,Plan,Disciplina,Medio,Orden,Monto,Estado'].concat(rows.map(p=>{const u=student(p.studentId);return [p.date,u.name,u.email,plan(p.planId).name,disc(p.discId).name,p.method==='flow'?'Flow':p.method==='transfer'?'Transferencia':'Manual',p.order||'',p.amount,{paid:'Pagado',pending:'Por aprobar',rejected:'Rechazado'}[p.status]].map(q).join(',')})).join('\n');
+   const fb=()=>{U.modal={t:'csv',text};render();};if(navigator.clipboard)navigator.clipboard.writeText(text).then(()=>toast(`Copiados ${rows.length} pagos. Pégalos en Excel o Google Sheets.`),fb);else fb();break;}
+ }
+});
+app.addEventListener('change',e=>{
+ const el=e.target;
+ if(el.dataset.a==='attend'){go(()=>{const b=D.bookings.find(x=>x.id===+el.dataset.v);b.status=el.checked?'attended':'booked';});return;}
+ if(el.dataset.a==='who'){D.me=+el.value;U.sheet=null;U.pay=null;save();render(false);return;}
+ if(el.dataset.pf){U.pf[el.dataset.pf]=el.value;render();}
+});
+app.addEventListener('input',e=>{
+ if(e.target.id==='q'){const q=e.target.value.trim().toLowerCase();document.querySelectorAll('#stbl tbody tr').forEach(r=>r.style.display=r.dataset.q.includes(q)?'':'none');}
+});
+app.addEventListener('submit',e=>{
+ const f=e.target;e.preventDefault();const F=Object.fromEntries(new FormData(f));const t=f.dataset.f;let msg='';
+ go(()=>{
+  if(t==='profile'){const u=student(D.me);u.name=F.name.trim()||u.name;u.email=F.email.trim()||u.email;u.phone=F.phone.trim();msg='Datos guardados.';}
+  else if(t==='slot'){
+   if(F.end<=F.start){msg='La hora de término debe ser posterior al inicio.';return;}
+   const M=U.modal;const nw={discId:+F.disc,wd:+F.wd,start:F.start,end:F.end,teacherId:+F.t,cap:+F.cap};
+   if(M.id){const sl=D.slots.find(x=>x.id===M.id);const dayChange=sl.wd!==nw.wd;let k=0;
+    for(const s of D.sessions.filter(s=>s.slotId===sl.id&&s.status==='scheduled'&&s.date>=TODAY&&!isPast(s)&&!s.moved)){
+     if(dayChange||s.discId!==nw.discId){if(sBook(s).length||sWait(s).length)k+=cancelSession(s,'cambió el horario');else D.sessions.splice(D.sessions.indexOf(s),1);}
+     else{if(s.start!==nw.start){for(const b of sBook(s)){notify(b.studentId,`${disc(s.discId).name} del ${fShort(s.date)} ahora es a las ${nw.start} (antes ${s.start}). Si no puedes, cancela sin costo.`);k++;}}
+      s.start=nw.start;s.end=nw.end;s.teacherId=nw.teacherId;s.cap=Math.max(nw.cap,sBook(s).length);promote(s);}}
+    if(dayChange||sl.discId!==nw.discId){D.skipped=D.skipped.filter(x=>!x.startsWith(sl.id+'@'));Object.assign(sl,nw,{active:false});const ns={id:nid(),...nw,active:true,from:TODAY};D.slots.push(ns);}
+    else Object.assign(sl,nw);
+    genSessions();msg=k?`Horario actualizado. Se avisó a ${k} alumnas.`:'Horario actualizado.';}
+   else{D.slots.push({id:nid(),...nw,active:true,from:TODAY});genSessions();msg='Clase agregada al horario y al calendario.';}
+   U.modal=null;}
+  else if(t==='move'){if(F.end<=F.start){msg='La hora de término debe ser posterior al inicio.';return;}const k=moveSession(sess(U.modal.id),F.date,F.start,F.end);U.modal=null;msg=k?`Clase movida. Se avisó a ${k} alumnas.`:'Clase movida.';}
+  else if(t==='cancel'){const k=cancelSession(sess(U.modal.id),F.reason.trim());U.modal=null;msg=k?`Clase cancelada. Se avisó a ${k} alumnas y se devolvieron sus clases.`:'Clase cancelada.';}
+  else if(t==='cap'){const s=sess(U.modal.id);s.cap=Math.max(+F.cap,sBook(s).length);promote(s);U.modal=null;msg='Cupos actualizados.';}
+  else if(t==='extra'){if(F.end<=F.start){msg='La hora de término debe ser posterior al inicio.';return;}D.sessions.push({id:nid(),slotId:null,origDate:F.date,discId:+F.disc,teacherId:+F.t,date:F.date,start:F.start,end:F.end,cap:+F.cap,status:'scheduled',extra:true,moved:false});U.modal=null;msg=`Clase especial agregada el ${fLong(F.date).toLowerCase()}. Ya la ven las alumnas.`;}
+  else if(t==='manual'){const pl=plan(+F.plan);const pay={id:nid(),studentId:U.modal.id,planId:pl.id,discId:+F.disc,amount:pl.price,method:'manual',status:'paid',date:TODAY,order:''};D.payments.push(pay);D.memberships.push({id:nid(),studentId:U.modal.id,planId:pl.id,discId:+F.disc,total:pl.credits,used:0,start:TODAY,exp:addDays(TODAY,pl.days),paymentId:pay.id});notify(U.modal.id,`Se cargó tu plan ${pl.name} de ${disc(+F.disc).name}.`);msg='Plan cargado.';}
+  else if(t==='plans'){for(const p of D.plans){p.name=(F['name_'+p.id]||p.name).trim();p.credits=Math.max(1,+F['credits_'+p.id]||p.credits);p.days=Math.max(1,+F['days_'+p.id]||p.days);p.price=Math.max(0,+F['price_'+p.id]);p.detail=(F['detail_'+p.id]||'').trim();p.featured=String(p.id)===F.feat;p.active=!!F['active_'+p.id];}msg='Planes guardados. Las alumnas ya ven los nuevos valores.';}
+  else if(t==='discs'){for(const d of D.disciplines){d.name=(F['name_'+d.id]||d.name).trim();d.kind=(F['kind_'+d.id]||'').trim();d.teacherId=+F['t_'+d.id];d.cap=Math.max(1,+F['cap_'+d.id]||d.cap);}msg='Disciplinas guardadas.';}
+  else if(t==='teacher'){const n=F.tname.trim();if(n){D.teachers.push({id:nid(),name:n});msg='Profesora agregada.';}}
+  else if(t==='settings'){D.settings.cancelHours=Math.max(0,+F.ch);D.settings.weeksAhead=+F.wa;D.settings.bank=F.bank;genSessions();msg='Ajustes guardados.';}
+ });
+ if(msg)toast(msg);
+});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&(U.sheet||U.modal)){U.sheet=null;U.modal=null;render();}});
+let rz;addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(()=>render(),150);});
+new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,q=c;while(q=q.previousElementSibling)i+=q.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(app,{childList:true,subtree:true});
+load();resetUI();save();render(false);
+}
+</script>
+</body>
+</html>
